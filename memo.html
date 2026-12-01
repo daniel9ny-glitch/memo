@@ -28,7 +28,8 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%}
+html,body{margin:0;height:100%;overscroll-behavior-y:none}
+*{overscroll-behavior-y:contain}   /* 아래로 당겨 새로고침·위로 밀어 올리는 끝 효과 막기 (안쪽 스크롤이 바깥으로 번지지 않게) */
 body{background:var(--bg);color:var(--fg);font:14.5px/1.5 'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input,textarea,select{font:inherit;color:inherit}
@@ -1108,7 +1109,7 @@ dialog#dlgPi[open]{display:flex;flex-direction:column;animation:askin .14s ease-
 
 <script>
 (()=>{'use strict';
-const VER='2.23';
+const VER='2.24';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const now=()=>Date.now();
