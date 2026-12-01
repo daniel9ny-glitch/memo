@@ -778,6 +778,7 @@ dialog#ed{position:fixed;inset:0 var(--dk-r,0px) var(--dk-b,0px) var(--dk-l,0px)
 .mchd .ttl{flex:1;min-width:0;display:flex;align-items:baseline;gap:6px;font-size:22px;font-weight:700;letter-spacing:-.02em;text-align:left}
 .mchd .ttl small{font-size:13px;font-weight:500;color:var(--fg2)}
 .mchd .ib{width:36px;height:36px;font-size:20px;line-height:1}
+.mchd .fold{width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--fg) 9%,transparent);margin-left:4px;display:inline-flex;align-items:center;justify-content:center}.mchd .fold svg{width:30px;height:30px;fill:none;stroke:var(--fg);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .mchd .tdy{height:30px;padding:0 10px;border-radius:15px;border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--fg2);flex:none}
 .mchd .tdy:hover{background:var(--hover);color:var(--fg)}
 .mcwd,.mcg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
@@ -823,7 +824,20 @@ dialog#ed{position:fixed;inset:0 var(--dk-r,0px) var(--dk-b,0px) var(--dk-l,0px)
 .bdcrow{display:flex;align-items:center;gap:8px;margin:4px 2px 8px;min-height:30px}
 .bdct{flex:1;font-size:12.5px;color:var(--fg2)}
 .bdai{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 12px 0 9px;border-radius:15px;font-size:12.5px;font-weight:600;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
-.bdai svg{width:16px;height:16px}.bdai[disabled]{opacity:.55;color:var(--fg2);background:color-mix(in srgb,var(--fg) 7%,transparent)}
+.bdai svg{width:16px;height:16px}.pi,.pr{position:relative}
+.pi.sel,.pr.sel{outline:2.5px solid var(--accent);outline-offset:-2px}
+.pi.sel::after,.pr.sel::after{content:'✓';position:absolute;top:6px;right:7px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-fg);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.bdai[hidden]{display:none}.bdai:not(.bdim)[disabled]{opacity:.5}
+dialog.bpk{width:min(340px,calc(100vw - 40px));border:0;border-radius:20px;background:var(--bg);color:var(--fg);box-shadow:0 12px 40px rgba(0,0,0,.45);padding:16px}
+dialog.bpk::backdrop{background:rgba(0,0,0,.45)}
+.bpk h4{margin:0 0 4px;font-size:16px}.bpk p{margin:0 0 10px;font-size:13px;color:var(--fg2);line-height:1.45}
+.bpk .bl{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow:auto}
+.bpk .br{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:11px 12px;border-radius:12px;background:color-mix(in srgb,var(--fg) 8%,transparent);font-size:14px;color:var(--fg)}
+.bpk .br span{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.bpk .br small{color:var(--fg2);flex:none}.bpk .bl .bnone{margin:0}
+.bpk .bn{display:flex;gap:6px;margin-top:10px}.bpk .bn input{flex:1;min-width:0;height:38px;border-radius:10px;padding:0 10px;background:color-mix(in srgb,var(--fg) 8%,transparent);color:var(--fg);font-size:14px}
+.bpk .bnb{flex:none;height:38px;padding:0 12px;border-radius:10px;font-weight:600;color:var(--accent-fg);background:var(--accent);font-size:13px}
+.bpk .bc{margin-top:10px;text-align:right}.bpk .bc button{padding:8px 12px;color:var(--accent);font-weight:600}
+.bdim{color:var(--fg);background:color-mix(in srgb,var(--fg) 9%,transparent)}.bdim svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.bdai[disabled]{opacity:.55;color:var(--fg2);background:color-mix(in srgb,var(--fg) 7%,transparent)}
 .psum{margin-top:5px;font-size:13px;line-height:1.5;font-weight:500;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
 .pi .psum{margin-top:3px;font-size:12.5px;line-height:1.3;letter-spacing:-.045em;overflow:hidden;display:block}
 .pi .psum .psx{display:block;width:109.1%;transform:scaleX(.917);transform-origin:0 0}
@@ -842,7 +856,7 @@ dialog#ed{position:fixed;inset:0 var(--dk-r,0px) var(--dk-b,0px) var(--dk-l,0px)
 @media(min-width:560px){.bdarea.grid{columns:3}}
 .pi{display:block;width:100%;break-inside:avoid;margin:0 0 10px;padding:10px 11px 8px;border-radius:3px 3px 14px 3px;text-align:left;background:var(--nc,var(--bg));border:1px solid color-mix(in srgb,var(--fg) 16%,transparent);box-shadow:0 2px 6px rgba(0,0,0,.2);position:relative;color:var(--fg);transition:transform .08s}
 .pi:active{transform:scale(.985)}
-.pi .pt{font-weight:700;font-size:14.5px;line-height:1.3;overflow-wrap:anywhere;padding-right:16px}
+.pi .pt{font-weight:700;font-size:14.5px;line-height:1.3;overflow-wrap:anywhere;padding-right:16px;white-space:normal;overflow:visible;text-overflow:clip}
 .pi .pbd{margin-top:5px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden;color:color-mix(in srgb,var(--fg) 88%,transparent)}
 .pi .pt+.pbd{margin-top:5px}
 .pi .pf{display:block;margin-top:6px;font-size:11px;color:var(--fg2)}
@@ -903,6 +917,8 @@ dialog#dlgPi[open]{display:flex;flex-direction:column;animation:askin .14s ease-
     <div class="menu" id="edMenu" hidden>
       <button type="button" data-m="label">라벨 추가</button>
       <button type="button" data-m="chk"></button>
+      <button type="button" data-m="bsel">카드 골라 옮기기·나누기</button>
+      <button type="button" data-m="bmerge">다른 게시판 합치기…</button>
       <button type="button" data-m="cal">일정 새로고침</button>
       <button type="button" data-m="wg"></button>
       <button type="button" data-m="sc">홈 화면 바로가기</button>
@@ -1081,7 +1097,7 @@ dialog#dlgPi[open]{display:flex;flex-direction:column;animation:askin .14s ease-
 
 <script>
 (()=>{'use strict';
-const VER='2.17';
+const VER='2.19';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const now=()=>Date.now();
@@ -1128,6 +1144,7 @@ const IC={
  vlist:'<rect x="3" y="4" width="18" height="6.5" rx="1.5"/><rect x="3" y="13.5" width="18" height="6.5" rx="1.5"/>',
  vline:'<path d="M4 7h16M4 12h16M4 17h16"/>',
  tag:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/>',
+ down:'<path d="M12 4v11"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/>',
  spark:'<path d="M11 3l1.9 5.6L18.5 10.5l-5.6 1.9L11 18l-1.9-5.6L3.5 10.5l5.6-1.9z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8z"/>',
  board:'<rect x="3" y="4" width="18" height="16" rx="2.2"/><rect x="6" y="7" width="5" height="5" rx=".9"/><rect x="13" y="7" width="5" height="3.4" rx=".9"/><rect x="13" y="12.6" width="5" height="4.2" rx=".9"/><rect x="6" y="14.2" width="5" height="2.6" rx=".9"/>'
 };
@@ -2079,7 +2096,7 @@ function mcRender(box,dir){
   if(open){
     hd.append(mk('오늘','tdy',()=>{MC.y=t.getFullYear();MC.m=t.getMonth();MC.sel=tk;mcRender(box);},'오늘로'),mk('‹','ib',()=>mcNav(-1,'r'),'이전 달'),mk('›','ib',()=>mcNav(1,'l'),'다음 달'));
   }
-  hd.append(mk(open?'▴':'▾','ib',()=>{LS.set('nm-mc-open',open?'0':'1');mcRender(box);},open?'달력 접기':'달력 펼치기'));
+  {const fb=mk('','ib fold',()=>{LS.set('nm-mc-open',open?'0':'1');mcRender(box);},open?'달력 접기':'달력 펼치기');fb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(open?'M6 15l6-6 6 6':'M6 9l6 6 6-6')+'"/></svg>';hd.append(fb);}
   box.appendChild(hd);
   if(!open)return;
   const first=new Date(MC.y,MC.m,1),g0=new Date(MC.y,MC.m,1-first.getDay()),rows=Math.ceil((first.getDay()+new Date(MC.y,MC.m+1,0).getDate())/7),g1=new Date(g0.getFullYear(),g0.getMonth(),g0.getDate()+rows*7);
@@ -2211,30 +2228,163 @@ async function bSummarize(nid,pins){
   toast(fail?(done?done+'장 요약 · ':'')+fail:(done?done+'장을 요약했습니다':'요약할 내용이 없었습니다'),fail?'err':undefined);
   return done;
 }
+/* ---------- 게시판 가져오기: 마을 기도제목 파일(.html/.txt) → 가정별 카드 ---------- */
+/* 제목은 "마을/목장 | 가정", 본문은 "1. 기도제목". 이미 있는 카드(마을·목장·대표 이름이 같음)는 본문만 갱신하고, 원본에 없는 카드는 건드리지 않는다 */
+const bIndent=t=>String(t).split('\n').map((l,i)=>i?'   '+l:l).join('\n');
+function bParseHtml(txt){
+  const d=new DOMParser().parseFromString(txt,'text/html'),lines=el=>{let t='';el.childNodes.forEach(n=>{if(n.nodeType===3)t+=n.textContent;else if(n.nodeName==='BR')t+='\n';else if(n.nodeType===1&&!(n.matches&&n.matches('div[lang]')))t+=n.textContent;});return t.split('\n').map(x=>x.trim()).filter(Boolean);};
+  const ttl=((d.querySelector('header h1')||d.querySelector('title')||{}).textContent||'').trim(),vm=ttl.match(/^(\S+?)\s*마을/);
+  const out={village:vm?vm[1]:'',groups:[]};
+  d.querySelectorAll('main details').forEach(g=>{
+    const gn=((g.querySelector('.t')||{}).textContent||'').trim(),G={name:gn,fams:[]};
+    g.querySelectorAll('section.fam').forEach(f=>{
+      const fn=((f.querySelector('h3')||{}).textContent||'').trim(),kids=((f.querySelector('.kids')||{}).textContent||'').trim();
+      const items=[...f.querySelectorAll('ol > li')].map(li=>lines(li).join('\n')).filter(Boolean);
+      G.fams.push({name:fn,kids,items});
+    });
+    out.groups.push(G);
+  });
+  return out;
+}
+function bParseText(txt){   /* 입력창 형식: "1. 목장" / "목원: …" / "[가정] 자녀" / "1. 기도제목" */
+  const L=txt.replace(/\r/g,'').split('\n').map(x=>x.trim()),out={village:'',groups:[]};let g=null,f=null,it=null,first=true,prevBlank=true;
+  const nextNB=i=>{for(let k=i+1;k<L.length;k++)if(L[k])return L[k];return '';};
+  for(let i=0;i<L.length;i++){
+    const line=L[i];if(!line){prevBlank=true;it=null;continue;}
+    const num=line.match(/^(\d{1,2})[.)]\s*(.*)$/);
+    const head=num&&num[2]&&(/^목원\s*[:：]/.test(nextNB(i))||prevBlank&&(!g||+num[1]===out.groups.length+1&&(+num[1]!==(f?f.items.length+1:1)||num[2].length<=12)));
+    if(head){g={name:num[2],fams:[]};out.groups.push(g);f=null;it=null;}
+    else if(!g){if(first){const vm=line.match(/^(\S+?)\s*마을/);if(vm)out.village=vm[1];first=false;}}
+    else if(!f&&/^목원\s*[:：]/.test(line)){}
+    else if(line[0]==='['){const mm=line.match(/^\[([^\]]*)\]\s*(.*)$/);f={name:mm?mm[1].trim():line.slice(1).trim(),kids:mm?mm[2].trim():'',items:[]};g.fams.push(f);it=null;}
+    else{const bullet=num||/^[-–•·*]\s/.test(line),body=num?num[2]:line.replace(/^[-–•·*]\s*/,'');
+      if(bullet||(!it&&/[가-힣]/.test(line))){if(!f){f={name:'',kids:'',items:[]};g.fams.push(f);}if(body){it=f.items.push(body)-1;}else it=null;}
+      else if(it!==null&&/[가-힣]/.test(line))f.items[it]+='\n'+line;}
+    prevBlank=false;
+  }
+  return out;
+}
+/* 카드 짝 찾기용 열쇠: 목장 + 대표 이름. "류동석/홍수진 가정"·"최예찬(78)/김민정(80) 가정"·"서춘자 집사" → 첫 사람 이름만 */
+const bKeyName=t=>String(t||'').trim().replace(/\(.*?\)/g,'').split(/[\/,·\s]/)[0].replace(/(집사|가정|님|목사|사모|장로|권사)$/,'').trim();
+function bKey(title){
+  const t=String(title||'').trim(),bar=t.lastIndexOf('|'),left=bar>=0?t.slice(0,bar):'',right=bar>=0?t.slice(bar+1):t;
+  const grp=left.includes('/')?left.split('/').pop().trim():'';return {g:grp,n:bKeyName(right)};
+}
+const bBodyKey=t=>String(t||'').replace(/^\s*(?:\d+[.)]|[-–•·*])\s*/gm,'').replace(/\s+/g,'');
+function bBuild(src,vil){
+  const out=[];src.groups.forEach((g,gi)=>{g.fams.forEach(f=>{
+    const items=f.items||[];let body='';
+    if(items.length)body=(f.kids?'(자녀) '+f.kids+'\n':'')+items.map((x,i)=>(i+1)+'. '+bIndent(x)).join('\n');
+    else if(f.kids&&f.kids.length>20)body=f.kids;   /* 목장감사처럼 기도제목 없이 글만 있는 경우 */
+    if(!body)return;
+    const nm=f.name||g.name;out.push({title:(vil?vil+'/':'')+g.name+' | '+nm,body,gi,key:{g:g.name,n:bKeyName(nm)}});
+  });});
+  return out;
+}
+async function bImport(nid){
+  const inp=document.createElement('input');inp.type='file';inp.accept='.html,.htm,.txt,text/html,text/plain';
+  inp.onchange=async()=>{
+    const f=inp.files&&inp.files[0];if(!f)return;let txt='';try{txt=await f.text();}catch(e){toast('파일을 읽지 못했습니다','err');return;}
+    const isHtml=/<html|<details|<section/i.test(txt),src=isHtml?bParseHtml(txt):bParseText(txt);
+    const m=noteById(nid);if(!m)return;
+    const list=bBuild(src,src.village);
+    if(!list.length){toast('가져올 기도제목을 찾지 못했습니다. 마을 기도제목 파일(.html)인지 확인해 주세요','err');return;}
+    const act=bAct(m),plan={add:[],upd:[],same:0};
+    list.forEach(c=>{
+      /* 같은 목장·같은 대표 이름 카드를 찾는다 (목장 표기가 없는 옛 카드는 이름이 하나뿐일 때만 짝지음) */
+      let hit=act.filter(p=>{const k=bKey(bTitle(p));return k.n&&k.n===c.key.n&&(k.g?k.g===c.key.g:true);});
+      if(hit.length>1){const exact=hit.filter(p=>bKey(bTitle(p)).g===c.key.g);hit=exact.length?exact:[];}
+      if(hit.length===1){const p=hit[0];if(bBodyKey(p.b)===bBodyKey(c.body))plan.same++;else plan.upd.push({p,c});}
+      else plan.add.push(c);
+    });
+    if(!plan.add.length&&!plan.upd.length){toast('바뀐 내용이 없습니다 (이미 '+plan.same+'장이 같은 내용)');return;}
+    const ok=await ask('기도제목 가져오기','새 카드 '+plan.add.length+'장 추가 · 기존 카드 '+plan.upd.length+'장 본문 갱신'+(plan.same?' · 변경 없음 '+plan.same+'장':'')+'\n갱신되는 카드는 본문이 파일 내용으로 바뀌고 AI 요약은 다시 만들어야 합니다. 파일에 없는 카드는 그대로 둡니다.','가져오기');
+    if(!ok)return;
+    const mm=noteById(nid);if(!mm)return;mm.pins=mm.pins||[];
+    const cols=BCOL.map(c=>c[0]).filter(Boolean).slice(0,6);
+    plan.upd.forEach(({p,c})=>{p.b=c.body;bTouch(mm,p,true);});
+    plan.add.forEach(c=>{const p={id:uid(),t:c.title,b:c.body,k:cols[c.gi%cols.length],pn:0,c:now(),u:0};mm.pins.push(p);bTouch(mm,p,true);});
+    save();if(BD.paint)BD.paint();
+    toast('가져왔습니다: 추가 '+plan.add.length+' · 갱신 '+plan.upd.length+'장');
+  };
+  inp.click();
+}
+/* ---------- 게시판 합치기·나누기: 카드를 골라 다른(또는 새) 게시판으로 옮긴다 ---------- */
+/* 옮긴 카드는 새 번호로 복사해 넣고 원래 자리는 삭제 표시(x)만 남긴다 → 기기 간 동기화에서도 한 곳에만 남는다 */
+function bMove(src,pins,dest){
+  dest.pins=dest.pins||[];let k=0;
+  for(const p of pins){const c=JSON.parse(JSON.stringify(p));c.id=uid();c.u=0;dest.pins.push(c);bTouch(dest,c);p.x=1;p.u=stamp(src);k++;}
+  src.tm=src.tx=now();dest.tm=dest.tx=now();save();return k;
+}
+const bBoards=ex=>S.notes.filter(x=>x.type==='board'&&!x.trash&&x.id!==ex);
+function bPick(opt){   /* 게시판 고르기 창. 결과: {id} 또는 {title}(새 게시판) 또는 null */
+  return new Promise(res=>{
+    const d=document.createElement('dialog');d.className='bpk';
+    d.appendChild(h('h4',null,opt.q));if(opt.sub)d.appendChild(h('p',null,opt.sub));
+    const list=h('div','bl'),bs=bBoards(opt.ex);let done=false;
+    const fin=v=>{if(done)return;done=true;try{d.close();}catch(e){}d.remove();res(v);};
+    bs.forEach(b=>{const r=h('button','br');r.type='button';r.appendChild(h('span',null,titleOf(b)||'(제목 없음)'));r.appendChild(h('small',null,bAct(b).length+'장'));r.onclick=()=>fin({id:b.id});list.appendChild(r);});
+    if(!bs.length)list.appendChild(h('p','bnone',opt.noNew?'합칠 다른 게시판이 없습니다.':'다른 게시판이 아직 없습니다. 아래에서 새 게시판을 만들 수 있습니다.'));
+    d.appendChild(list);
+    if(!opt.noNew){const nw=h('div','bn'),inp=h('input');inp.type='text';inp.placeholder='새 게시판 이름';inp.value=opt.def||'';const ok=h('button','bnb','새 게시판으로');ok.type='button';
+      ok.onclick=()=>{const t=inp.value.trim();if(!t){inp.focus();return;}fin({title:t});};nw.append(inp,ok);d.appendChild(nw);}
+    const cc=h('div','bc'),cb=h('button',null,'취소');cb.type='button';cb.onclick=()=>fin(null);cc.appendChild(cb);d.appendChild(cc);
+    d.addEventListener('close',()=>fin(null));d.addEventListener('click',e=>{if(e.target===d)fin(null);});
+    document.body.appendChild(d);d.showModal();
+  });
+}
+async function bMoveSel(srcId,ids){
+  const src=noteById(srcId);if(!src||!ids.length)return false;
+  const r=await bPick({q:ids.length+'장을 어디로 옮길까요?',sub:'옮긴 카드는 이 게시판에서 빠집니다.',ex:srcId,def:(titleOf(src)||'게시판')+' (나눔)'});
+  if(!r)return false;let dest;
+  if(r.id)dest=noteById(r.id);else{dest=newNote('board');dest.title=r.title;dest.col=src.col||'';dest.pins=[];S.notes.push(dest);}
+  if(!dest)return false;
+  const k=bMove(src,bAct(src).filter(p=>ids.includes(p.id)),dest);
+  toast('카드 '+k+'장을 「'+(titleOf(dest)||'게시판')+'」(으)로 옮겼습니다');return true;
+}
+async function bMerge(destId){
+  const dest=noteById(destId);if(!dest)return;
+  const r=await bPick({q:'어느 게시판을 이 게시판에 합칠까요?',sub:'고른 게시판의 카드가 모두 이 게시판으로 옮겨지고, 그 게시판은 휴지통으로 갑니다.',ex:destId,noNew:true});
+  if(!r||!r.id)return;const src=noteById(r.id);if(!src)return;
+  const cards=bAct(src),dk=bAct(dest).map(p=>bKey(bTitle(p))).filter(k=>k.n);
+  const dup=cards.filter(p=>{const k=bKey(bTitle(p));return k.n&&dk.some(x=>x.n===k.n&&(!x.g||!k.g||x.g===k.g));}).length;
+  const ok=await ask('「'+(titleOf(src)||'게시판')+'」 합치기','카드 '+cards.length+'장을 이 게시판으로 옮기고, 「'+(titleOf(src)||'게시판')+'」은 휴지통으로 보냅니다(30일간 복구 가능).'+(dup?'\n이름이 같은 카드 '+dup+'장은 중복될 수 있습니다.':''),'합치기');
+  if(!ok)return;
+  const k=bMove(src,cards,dest);toTrash(src);save();
+  if(BD.paint)BD.paint();toast('카드 '+k+'장을 합쳤습니다 · 「'+(titleOf(src)||'게시판')+'」은 휴지통으로 옮겼습니다');
+}
 function bOpen(n,fresh){
-  const body=$('#edBody');body.replaceChildren();BD.q='';
+  const body=$('#edBody');body.replaceChildren();BD.q='';BD.selOn=false;BD.sel=new Set();
   const wrap=h('div','bd'),bar=h('div','bdbar');
   const q=h('input','bdq');q.type='search';q.placeholder='카드 찾기 (제목·내용)';q.setAttribute('aria-label','카드 검색');
   const sel=h('select','bds');sel.setAttribute('aria-label','정렬');for(const [v,t] of [['abc','가나다순'],['mod','최근 수정순'],['cr','만든 순']]){const o=h('option',null,t);o.value=v;sel.appendChild(o);}sel.value=BD.sort;
   const vb=h('button','ib bdv');vb.type='button';bar.append(q,sel,vb);
-  const cr=h('div','bdcrow'),cnt=h('span','bdct'),ai=h('button','bdai');ai.type='button';cr.append(cnt,ai);const area=h('div','bdarea');
+  const cr=h('div','bdcrow'),cnt=h('span','bdct'),ai=h('button','bdai'),im=h('button','bdai bdim');ai.type='button';im.type='button';im.innerHTML=ico('down')+'<span>가져오기</span>';im.title='마을 기도제목 파일(.html)을 가정별 카드로 가져오기';const sb=h('button','bdai bdim'),sa=h('button','bdai bdim'),mv=h('button','bdai'),sx=h('button','bdai bdim');for(const x of [sb,sa,mv,sx])x.type='button';sb.innerHTML=ico('check')+'<span>선택</span>';sb.title='카드를 골라 다른 게시판으로 옮기기·나누기';sa.textContent='전체';mv.textContent='옮기기';sx.textContent='취소';cr.append(cnt,sb,sa,mv,sx,im,ai);const area=h('div','bdarea');
   const add=h('button','bdadd');add.type='button';add.innerHTML=ico('plus')+'<span>새 카드</span>';
   wrap.append(bar,cr,area);body.append(wrap,add);
   const paint=()=>{
     const m=cur();if(!m||m.type!=='board')return;const all=bAct(m).length,ls=bList(m);BD.ord=ls.map(p=>p.id);
     cnt.textContent=BD.q.trim()?all+'장 중 '+ls.length+'장':(all?'카드 '+all+'장':'');
     const need=bNeed(m).length,anyLong=bAct(m).some(bLong);ai.hidden=!anyLong;ai.disabled=BSUMBUSY||!need;ai.innerHTML=ico('spark')+'<span>'+(BSUMBUSY?'요약 중…':need?'AI 요약 ('+need+'장)':'요약 완료')+'</span>';ai.title=need?'긴 카드를 AI가 한 줄로 요약해 카드 위에 보여 줍니다':'모든 카드가 요약되어 있습니다';
+    const so=!!BD.selOn;if(so){const ids=new Set(ls.map(p=>p.id));for(const i of [...BD.sel])if(!bAct(m).some(p=>p.id===i))BD.sel.delete(i);cnt.textContent=BD.sel.size+'장 선택';}
+    sb.hidden=so||!all;im.hidden=so;ai.hidden=ai.hidden||so;sa.hidden=mv.hidden=sx.hidden=!so;mv.disabled=!BD.sel.size;
     vb.innerHTML=ico(BD.view==='read'?'vgrid':'vlist');vb.title=BD.view==='read'?'카드로 보기':'펼쳐서 읽기';vb.setAttribute('aria-label',vb.title);
     area.className='bdarea '+BD.view;area.replaceChildren();
     if(!ls.length){const e=h('div','bdnone');e.innerHTML=all?'<b>찾는 카드가 없습니다</b>다른 글자로 찾아 보세요.':'<b>아직 붙인 카드가 없습니다</b>오른쪽 아래 「새 카드」를 눌러<br>가정마다·주제마다 카드 한 장씩 만들어 보세요.';area.appendChild(e);return;}
-    for(const p of ls)area.appendChild(BD.view==='read'?bReadEl(p):bPiEl(p));
+    for(const p of ls){const el=BD.view==='read'?bReadEl(p):bPiEl(p);if(so&&BD.sel.has(p.id))el.classList.add('sel');area.appendChild(el);}
   };
   BD.paint=paint;
   q.addEventListener('input',()=>{BD.q=q.value;paint();});
   sel.addEventListener('change',()=>{BD.sort=sel.value;LS.set('nm-bsort',BD.sort);paint();});
+  im.addEventListener('click',()=>{const m=cur();if(m)bImport(m.id);});
   ai.addEventListener('click',()=>{const m=cur();if(m)bSummarize(m.id,bNeed(m));});
   vb.addEventListener('click',()=>{BD.view=BD.view==='read'?'grid':'read';LS.set('nm-bview',BD.view);paint();});
-  area.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)bCard(n.id,b.dataset.id);});
+  area.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;if(BD.selOn){const i=b.dataset.id;BD.sel.has(i)?BD.sel.delete(i):BD.sel.add(i);paint();return;}bCard(n.id,b.dataset.id);});
+  sb.addEventListener('click',()=>{BD.selOn=true;BD.sel=new Set();paint();});
+  sx.addEventListener('click',()=>{BD.selOn=false;BD.sel=new Set();paint();});
+  sa.addEventListener('click',()=>{const all=BD.ord.length&&BD.ord.every(i=>BD.sel.has(i));BD.sel=new Set(all?[]:BD.ord);paint();});
+  mv.addEventListener('click',async()=>{const m=cur();if(!m||!BD.sel.size)return;const ok=await bMoveSel(m.id,[...BD.sel]);if(ok){BD.selOn=false;BD.sel=new Set();paint();}});
+  BD.selStart=()=>{BD.selOn=true;BD.sel=new Set();paint();};
   add.addEventListener('click',()=>{
     const m=cur();if(!m)return;m.pins=m.pins||[];
     const p={id:uid(),t:'',b:'',k:LS.get('nm-bcol')!==null?LS.get('nm-bcol'):'yellow',pn:0,c:now(),u:0};
@@ -2905,6 +3055,7 @@ function bindEd(){
   $('#fbPop').addEventListener('mousedown',e=>e.preventDefault());
   $('#edMore').addEventListener('click',()=>{const n=cur();if(!n)return;const m=$('#edMenu');
     m.querySelector('[data-m=wg]').textContent=n.wg?'위젯에서 빼기 (포스트잇)':'위젯으로 설정 (포스트잇)';
+    m.querySelector('[data-m=bsel]').hidden=m.querySelector('[data-m=bmerge]').hidden=n.type!=='board';
     m.querySelector('[data-m=chk]').hidden=n.type==='photo'||n.type==='voice'||n.type==='board';
     m.querySelector('[data-m=chk]').textContent=n.type==='list'?'체크박스 숨기기 (일반 메모로)':'체크박스 표시 (체크리스트로)';
     m.hidden=!m.hidden;$('#fbPop').hidden=true;$('#edLbl').hidden=true;});
@@ -2915,6 +3066,8 @@ function bindEd(){
       if(n.type==='list'){const hasDone=doneOf(n).length;toText(n);save();openEd(n.id);toast(hasDone?'일반 메모로 바꿨습니다 · 완료 기록은 보관되며 체크박스를 다시 켜면 돌아옵니다':'일반 메모로 바꿨습니다');}
       else{toList(n);save();openEd(n.id);toast('체크리스트로 바꿨습니다');}
     }
+    else if(k==='bsel'){if(BD.selStart)BD.selStart();}
+    else if(k==='bmerge'){bMerge(n.id);}
     else if(k==='cal'){calSync(true);}
     else if(k==='sc'){scOpen(n);}
     else if(k==='wg'){n.wg=!n.wg;n.wgt=n.wg?now():0;touchMeta(n);$('#edMenu').hidden=true;edMeta();snapSoon();toast(n.wg?'위젯으로 설정했습니다 · 윈도우 위젯 보드에서 「늘메모 포스트잇」을 추가하면 나타납니다':'위젯에서 뺐습니다');}
