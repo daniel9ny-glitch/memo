@@ -948,6 +948,7 @@ dialog#dlgPi[open]{display:flex;flex-direction:column;animation:askin .14s ease-
       <button type="button" data-m="bsel">카드 골라 옮기기·나누기</button>
       <button type="button" data-m="bmerge">다른 게시판 합치기…</button>
       <button type="button" data-m="bautom"></button>
+      <button type="button" data-m="bevall">일정 전체 다시 뽑기</button>
       <button type="button" data-m="cal">일정 새로고침</button>
       <button type="button" data-m="wg"></button>
       <button type="button" data-m="sc">홈 화면 바로가기</button>
@@ -1126,7 +1127,7 @@ dialog#dlgPi[open]{display:flex;flex-direction:column;animation:askin .14s ease-
 
 <script>
 (()=>{'use strict';
-const VER='2.34';
+const VER='2.35';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const now=()=>Date.now();
@@ -1857,7 +1858,7 @@ function mergeNote(a,b){
     text:x.text,rich:x.rich||'',dn:m.dn||0,labels:m.labels||[],tx:Math.max(a.tx||0,b.tx||0),cr:Math.min(a.cr||now(),b.cr||now()),mod:Math.max(a.mod||0,b.mod||0),
     items:[...mp.values()].filter(i=>!(i.x&&(i.u||0)<cut)),imgs:mm('imgs'),auds:mm('auds'),pins:mm('pins')}));
 }
-const ser=n=>JSON.stringify([n.po||0,n.wg?1:0,n.cal?1:0,n.type,n.title,n.color,!!n.pin,n.trash,n.dn||0,n.tm,n.text,n.rich||'',(n.labels||[]).join('\u0001'),n.tx,n.items.slice().sort((p,q)=>p.id<q.id?-1:1).map(i=>[i.id,i.t,i.d,i.i,i.o,i.u,i.c||0,i.x?1:0]),[...(n.imgs||[]),...(n.auds||[])].map(m=>[m.id,m.u||0,m.x?1:0,m.dur||0]).sort((p,q)=>p[0]<q[0]?-1:1),...(n.type==='board'?[(n.pins||[]).map(p=>[p.id,p.t,p.b,p.k||'',p.pn?1:0,p.u||0,p.c||0,p.x?1:0,p.s||'',p.sh||'',p.e||0,p.eh||'',JSON.stringify(p.ev||0)]).sort((p,q)=>p[0]<q[0]?-1:1)]:[])]);
+const ser=n=>JSON.stringify([n.po||0,n.wg?1:0,n.cal?1:0,n.type,n.title,n.color,!!n.pin,n.trash,n.dn||0,n.tm,n.text,n.rich||'',(n.labels||[]).join('\u0001'),n.tx,n.items.slice().sort((p,q)=>p.id<q.id?-1:1).map(i=>[i.id,i.t,i.d,i.i,i.o,i.u,i.c||0,i.x?1:0]),[...(n.imgs||[]),...(n.auds||[])].map(m=>[m.id,m.u||0,m.x?1:0,m.dur||0]).sort((p,q)=>p[0]<q[0]?-1:1),...(n.type==='board'?[(n.pins||[]).map(p=>[p.id,p.t,p.b,p.k||'',p.pn?1:0,p.u||0,p.c||0,p.x?1:0,p.s||'',p.sh||'',p.e||0,p.eh||'',JSON.stringify(p.ev||0),p.th||'']).sort((p,q)=>p[0]<q[0]?-1:1)]:[])]);
 
 /* ---------- 화면 ---------- */
 const V={view:'memo',q:'',note:'',label:'',vm:(['card','list','compact'].includes(LS.get('nm-vm'))?LS.get('nm-vm'):'card'),dtab:LS.get('nm-dtab')==='list'?'list':'memo',sort:(['mod','cr','abc'].includes(LS.get('nm-sort'))?LS.get('nm-sort'):'mod'),kind:(['list','text','photo','voice','board'].includes(LS.get('nm-kind'))?LS.get('nm-kind'):'')};
@@ -2226,6 +2227,11 @@ const bHash=p=>{const t='v3\u0001'+(p.t||'')+'\u0001'+(p.b||'');let a=5381;for(l
 const bNorm=t=>String(t).replace(/\\n/g,'\n').split(/\r?\n/).map(l=>l.replace(/\s+/g,' ').replace(/[.。]$/,'').trim().slice(0,100)).filter(Boolean).slice(0,8).join('\n');
 const bLong=p=>(p.b||'').trim().length>BSUM_MIN;
 const bFresh=p=>!!p.s&&p.sh===bHash(p);
+function bSetBody(p,nb){   /* 줄바꿈만 달라지는 본문 교체: 이미 만들어 둔 요약·일정·정리 완료 표식을 잃지 않게 새 해시로 옮긴다 */
+  const h0=bHash(p),s0=p.sh===h0,e0=p.eh===h0;p.b=nb;const h1=bHash(p);
+  if(s0)p.sh=h1;if(e0)p.eh=h1;
+}
+const bTidyNeed=n=>bAct(n).filter(p=>(p.b||'').trim().length>=20&&bMask(p.b)===p.b&&p.th!==bHash(p));
 const bSum=p=>bFresh(p)?p.s:'';
 /* 요약 표시: 한 줄이면 ✦ 한 줄, 여러 기도제목이면 줄마다 앞에 점(•)을 붙여 서로 다른 기도제목임을 보여 준다 */
 const bSumHtml=t=>{const L=String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);return L.length>1?L.map(l=>'<div class="pl"><b>•</b>'+esc(l)+'</div>').join(''):'<i>✦</i>'+esc(L[0]||'');};
@@ -2445,13 +2451,13 @@ async function bTidy(nid,ids){
   const m=noteById(nid);if(!m)return;
   const key=dwKey();if(!key){toast('Gemini API 키가 필요합니다. 설정(톱니) → 음성 받아쓰기에서 키를 넣어 주세요','err');return;}
   if(BTIDYBUSY||BSUMBUSY)return;
-  let pins=bAct(m).filter(p=>(!ids||ids.includes(p.id))&&(p.b||'').trim().length>=20);
+  let pins=ids?bAct(m).filter(p=>ids.includes(p.id)&&(p.b||'').trim().length>=20):bAct(m).filter(p=>(p.b||'').trim().length>=20&&p.th!==bHash(p));
   const skip=pins.filter(p=>bMask(p.b)!==p.b).length;pins=pins.filter(p=>bMask(p.b)===p.b);
-  if(!pins.length){toast(skip?'9자리 이상 숫자가 있는 카드만 있어 건너뜁니다':'정리할 카드가 없습니다 (본문이 너무 짧음)');return;}
+  if(!pins.length){toast(skip?'9자리 이상 숫자가 있는 카드만 있어 건너뜁니다':ids?'정리할 카드가 없습니다 (본문이 너무 짧음)':'정리할 카드가 없습니다 · 모두 정리되어 있습니다');return;}
   const chunks=[];{let cur=[],sz=0;for(const p of pins){const l=(p.b||'').length;if(cur.length&&(cur.length>=8||sz+l>9000)){chunks.push(cur);cur=[];sz=0;}cur.push(p);sz+=l;}if(cur.length)chunks.push(cur);}
   const ok=await ask('카드 '+pins.length+'장을 AI로 정리할까요?','카드 본문이 구글(Gemini)로 전송됩니다(요청 '+chunks.length+'회). 무료 등급은 구글이 서비스 개선에 사용할 수 있습니다. 글자는 바꾸지 않고 줄바꿈만 정리하며, 끝난 뒤 ⋮ 메뉴의 「마지막 AI 정리 되돌리기」로 되돌릴 수 있습니다.'+(skip?'\n(9자리 이상 숫자가 있는 '+skip+'장은 제외)':''),'정리');
   if(!ok)return;
-  BTIDYBUSY=true;let done=0,same=0,bad=0,fail='';const undo=[];
+  BTIDYBUSY=true;let done=0,same=0,bad=0,fail='';const undo=[];if(BD.paint)BD.paint();
   try{
     for(let i=0;i<chunks.length;i++){
       const ch=chunks[i];toast('AI 정리 중… ('+(i+1)+'/'+chunks.length+')');
@@ -2466,13 +2472,13 @@ async function bTidy(nid,ids){
         const r=(Array.isArray(arr)?arr:[]).find(x=>x&&x.id===p.id),cur=bPin(mm,p.id);
         if(!r||!cur||typeof r.text!=='string'){bad++;continue;}
         const out=r.text.replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').replace(/[ \t]+$/gm,'').trim();
-        if(tidyNorm(out)!==tidyNorm(cur.b)){bad++;continue;}   /* 글자가 달라졌으면 적용하지 않는다 */
-        if(out===(cur.b||'').trim()){same++;continue;}
-        undo.push({id:cur.id,b:cur.b});cur.b=out;bTouch(mm,cur,true);done++;
+        if(tidyNorm(out)!==tidyNorm(cur.b)){bad++;cur.th=bHash(cur);continue;}   /* 글자가 달라졌으면 적용하지 않는다 (다시 시도해도 같으니 정리 대상에서는 뺀다) */
+        if(out===(cur.b||'').trim()){same++;cur.th=bHash(cur);continue;}
+        undo.push({id:cur.id,b:cur.b});bSetBody(cur,out);cur.th=bHash(cur);bTouch(mm,cur,true);done++;
       }
       save();if(BD.paint)BD.paint();
     }
-  }finally{BTIDYBUSY=false;}
+  }finally{BTIDYBUSY=false;if(BD.paint)BD.paint();}
   if(undo.length){try{LS.set('nm-btidyundo',JSON.stringify({nid,at:now(),items:undo}));}catch(e){toast('되돌리기 정보를 저장하지 못했습니다','err');}}
   const msg=(done?done+'장을 정리했습니다':'바뀐 카드가 없습니다')+(same?' · '+same+'장은 이미 정돈됨':'')+(bad?' · '+bad+'장은 AI가 글자를 바꿔 건너뜀':'');
   toast(fail?(done?done+'장 정리 · ':'')+fail:msg,fail?'err':undefined);
@@ -2481,7 +2487,7 @@ async function bTidyUndo(nid){
   const u=bTidyUndoGet(),m=noteById(nid);if(!u||u.nid!==nid||!m){toast('되돌릴 정리 기록이 없습니다');return;}
   const ok=await ask('마지막 AI 정리를 되돌릴까요?','정리했던 카드 '+u.items.length+'장의 본문이 정리 전 상태로 돌아갑니다. 그 뒤에 고친 내용은 사라집니다.','되돌리기');
   if(!ok)return;let k=0;
-  for(const it of u.items){const p=bPin(m,it.id);if(p&&!p.x){p.b=it.b;bTouch(m,p,true);k++;}}
+  for(const it of u.items){const p=bPin(m,it.id);if(p&&!p.x){bSetBody(p,it.b);bTouch(m,p,true);k++;}}
   save();LS.set('nm-btidyundo','');if(BD.paint)BD.paint();toast(k+'장을 정리 전으로 되돌렸습니다');
 }
 /* ---------- 게시판 일정 공지: 카드 속 날짜·일정을 AI가 뽑아 위쪽에 "다가오는 일정"으로 모아 보여 준다 ---------- */
@@ -2554,9 +2560,9 @@ function bEvPaint(box,m){
   tt.innerHTML='<b>📅 다가오는 일정</b><small>'+(up.length?up.length+'건':'없음')+'</small>';
   const fold=!!BD.evFold,ch=h('span','evc');ch.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(fold?'M6 9l6 6 6-6':'M6 15l6-6 6 6')+'"/></svg>';tt.appendChild(ch);
   tt.onclick=()=>{BD.evFold=!BD.evFold;bEvPaint(box,m);};hd.appendChild(tt);
-  const bx=h('button','bdai evx');bx.type='button';bx.disabled=BEVBUSY;
-  bx.innerHTML=ico('spark')+'<span>'+(BEVBUSY?'뽑는 중…':need?'일정 뽑기 ('+need+'장)':'전체 다시 뽑기')+'</span>';
-  bx.title=need?'게시판의 모든 카드에서 AI가 일정을 뽑아 위에 모아 보여 줍니다':'게시판의 모든 카드를 확인했습니다 · 누르면 전체를 다시 뽑습니다';bx.onclick=()=>bEvExtract(m.id,!need);hd.appendChild(bx);box.appendChild(hd);
+  const bx=h('button','bdai evx');bx.type='button';bx.disabled=BEVBUSY||!need;
+  bx.innerHTML=ico('spark')+'<span>'+(BEVBUSY?'뽑는 중…':need?'일정 뽑기 ('+need+'장)':'일정 완료')+'</span>';
+  bx.title=need?'게시판의 모든 카드에서 AI가 일정을 뽑아 위에 모아 보여 줍니다':'모든 카드의 일정을 확인했습니다 (새 카드나 고친 카드가 생기면 다시 켜집니다)';bx.onclick=()=>bEvExtract(m.id);hd.appendChild(bx);box.appendChild(hd);
   if(fold)return;
   const lim=BD.evAll?rows.length:8,list=h('div','evl');
   if(!rows.length)list.appendChild(h('div','evn',need?'「일정 뽑기」를 누르면 카드 속 날짜를 모아 보여 줍니다.':'다가오는 일정이 없습니다.'));
@@ -2647,6 +2653,7 @@ function bOpen(n,fresh){
     cnt.textContent=BD.q.trim()?all+'장 중 '+ls.length+'장':(all?'카드 '+all+'장':'');
     const need=bNeed(m).length,anyLong=bAct(m).some(bLong);ai.hidden=!anyLong;ai.disabled=BSUMBUSY||!need;ai.innerHTML=ico('spark')+'<span>'+(BSUMBUSY?'요약 중…':need?'AI 요약 ('+need+'장)':'요약 완료')+'</span>';ai.title=need?'긴 카드를 AI가 한 줄로 요약해 카드 위에 보여 줍니다':'모든 카드가 요약되어 있습니다';
     const so=!!BD.selOn;if(so){const ids=new Set(ls.map(p=>p.id));for(const i of [...BD.sel])if(!bAct(m).some(p=>p.id===i))BD.sel.delete(i);cnt.textContent=BD.sel.size+'장 선택';}
+    {const tn=bTidyNeed(m).length;ta.disabled=BTIDYBUSY||!tn;ta.innerHTML=ico('spark')+'<span>'+(BTIDYBUSY?'정리 중…':tn?'전체 정리 ('+tn+'장)':'정리 완료')+'</span>';ta.title=tn?'아직 정리하지 않은 카드를 AI로 줄바꿈·문단 정리':'모든 카드가 정리되어 있습니다 (새 카드나 고친 카드가 생기면 다시 켜집니다)';}
     sb.hidden=ta.hidden=so||!all;im.hidden=so;ai.hidden=ai.hidden||so;sa.hidden=mv.hidden=sx.hidden=tf.hidden=!so;mv.disabled=tf.disabled=!BD.sel.size;
     vb.innerHTML=ico(BD.view==='read'?'vgrid':'vlist');vb.title=BD.view==='read'?'카드로 보기':'펼쳐서 읽기';vb.setAttribute('aria-label',vb.title);
     const gm=BD.sort==='grp';area.className='bdarea '+BD.view+(gm?' grp':'');area.replaceChildren();
@@ -3362,7 +3369,7 @@ function bindEd(){
     m.querySelector('[data-m=aifmt]').hidden=n.type!=='text';
     m.querySelector('[data-m=bfmt]').hidden=n.type!=='board';
     {const u=bTidyUndoGet();m.querySelector('[data-m=bfmtundo]').hidden=!(n.type==='board'&&u&&u.nid===n.id&&u.items&&u.items.length);}
-    m.querySelector('[data-m=bsel]').hidden=m.querySelector('[data-m=bmerge]').hidden=m.querySelector('[data-m=bautom]').hidden=n.type!=='board';
+    m.querySelector('[data-m=bsel]').hidden=m.querySelector('[data-m=bmerge]').hidden=m.querySelector('[data-m=bautom]').hidden=m.querySelector('[data-m=bevall]').hidden=n.type!=='board';
     m.querySelector('[data-m=bautom]').textContent='같은 이름 카드 자동 병합: '+(bAutoOn()?'켜짐':'꺼짐');
     m.querySelector('[data-m=chk]').hidden=n.type==='photo'||n.type==='voice'||n.type==='board';
     m.querySelector('[data-m=chk]').textContent=n.type==='list'?'체크박스 숨기기 (일반 메모로)':'체크박스 표시 (체크리스트로)';
@@ -3379,6 +3386,7 @@ function bindEd(){
     else if(k==='bfmtundo'){bTidyUndo(n.id);}
     else if(k==='bsel'){if(BD.selStart)BD.selStart();}
     else if(k==='bmerge'){bMerge(n.id);}
+    else if(k==='bevall'){bEvExtract(n.id,true);}
     else if(k==='bautom'){LS.set('nm-bautom',bAutoOn()?'0':'1');toast(bAutoOn()?'같은 이름 카드를 자동으로 합칩니다':'자동 병합을 껐습니다');}
     else if(k==='cal'){calSync(true);}
     else if(k==='sc'){scOpen(n);}
