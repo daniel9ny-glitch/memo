@@ -821,6 +821,22 @@ dialog#ed{position:fixed;inset:0 var(--dk-r,0px) var(--dk-b,0px) var(--dk-l,0px)
 .bds{height:38px;border-radius:19px;border:1px solid var(--line);background:transparent;color:var(--fg);padding:0 6px;font:inherit;font-size:13px;flex:none}
 .bdv{width:38px;height:38px;border:1px solid var(--line)}
 .bdcnt{font-size:12.5px;color:var(--fg2);margin:4px 2px 8px;min-height:16px}
+.bdev{margin:2px 0 12px;border-radius:14px;background:color-mix(in srgb,var(--accent) 9%,var(--bg));padding:8px 10px 10px}
+.bdev[hidden]{display:none}
+.evh{display:flex;align-items:center;gap:8px}.evt{flex:1;min-width:0;display:flex;align-items:center;gap:8px;text-align:left;color:var(--fg);font-size:14.5px;padding:4px 2px}
+.evt small{color:var(--fg2);font-size:12.5px}.evt .evc{margin-left:auto}.evt .evc svg{width:22px;height:22px;display:block;fill:none;stroke:var(--fg2);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.evx{flex:none}.evl{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.evr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:11px;background:color-mix(in srgb,var(--fg) 7%,transparent);color:var(--fg)}
+.evr.hot{background:color-mix(in srgb,var(--accent) 16%,transparent)}.evr.now{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.evd{flex:none;width:42px;text-align:center;line-height:1.15}.evd b{display:block;font-size:15px}.evd i{font-style:normal;font-size:11.5px;color:var(--fg2)}
+.evm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.evl2{font-size:14px;line-height:1.35;overflow-wrap:anywhere}.evm small{font-size:12px;color:var(--fg2);overflow-wrap:anywhere}
+.evr{cursor:pointer}.evr.gone{opacity:.62}
+.tundo{margin-left:8px;color:var(--bg);font-weight:700;text-decoration:underline;pointer-events:auto;padding:4px 2px}
+.evok{flex:none;width:34px;height:34px;border-radius:50%;font-size:17px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);display:flex;align-items:center;justify-content:center}
+.evok.evrs{width:auto;height:30px;padding:0 10px;border-radius:15px;font-size:12px}
+.evlog{display:block;margin:8px 2px 0;font-size:12.5px;color:var(--fg2);padding:4px 2px}.evlg{margin-top:4px}
+.evk{flex:none;font-size:12px;font-weight:700;color:var(--accent)}.evr:not(.hot) .evk{color:var(--fg2);font-weight:600}
+.evn{font-size:12.5px;color:var(--fg2);padding:4px 2px}.evmore{padding:6px;text-align:center;color:var(--accent);font-size:13px;font-weight:600}
 .bdcrow{display:flex;align-items:center;gap:8px;margin:4px 2px 8px;min-height:30px}
 .bdct{flex:1;font-size:12.5px;color:var(--fg2)}
 .bdai{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 12px 0 9px;border-radius:15px;font-size:12.5px;font-weight:600;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
@@ -931,6 +947,7 @@ dialog#dlgPi[open]{display:flex;flex-direction:column;animation:askin .14s ease-
       <button type="button" data-m="bfmtundo">마지막 AI 정리 되돌리기</button>
       <button type="button" data-m="bsel">카드 골라 옮기기·나누기</button>
       <button type="button" data-m="bmerge">다른 게시판 합치기…</button>
+      <button type="button" data-m="bautom"></button>
       <button type="button" data-m="cal">일정 새로고침</button>
       <button type="button" data-m="wg"></button>
       <button type="button" data-m="sc">홈 화면 바로가기</button>
@@ -1109,7 +1126,7 @@ dialog#dlgPi[open]{display:flex;flex-direction:column;animation:askin .14s ease-
 
 <script>
 (()=>{'use strict';
-const VER='2.29';
+const VER='2.32';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const now=()=>Date.now();
@@ -1840,7 +1857,7 @@ function mergeNote(a,b){
     text:x.text,rich:x.rich||'',dn:m.dn||0,labels:m.labels||[],tx:Math.max(a.tx||0,b.tx||0),cr:Math.min(a.cr||now(),b.cr||now()),mod:Math.max(a.mod||0,b.mod||0),
     items:[...mp.values()].filter(i=>!(i.x&&(i.u||0)<cut)),imgs:mm('imgs'),auds:mm('auds'),pins:mm('pins')}));
 }
-const ser=n=>JSON.stringify([n.po||0,n.wg?1:0,n.cal?1:0,n.type,n.title,n.color,!!n.pin,n.trash,n.dn||0,n.tm,n.text,n.rich||'',(n.labels||[]).join('\u0001'),n.tx,n.items.slice().sort((p,q)=>p.id<q.id?-1:1).map(i=>[i.id,i.t,i.d,i.i,i.o,i.u,i.c||0,i.x?1:0]),[...(n.imgs||[]),...(n.auds||[])].map(m=>[m.id,m.u||0,m.x?1:0,m.dur||0]).sort((p,q)=>p[0]<q[0]?-1:1),...(n.type==='board'?[(n.pins||[]).map(p=>[p.id,p.t,p.b,p.k||'',p.pn?1:0,p.u||0,p.c||0,p.x?1:0,p.s||'',p.sh||'',p.e||0]).sort((p,q)=>p[0]<q[0]?-1:1)]:[])]);
+const ser=n=>JSON.stringify([n.po||0,n.wg?1:0,n.cal?1:0,n.type,n.title,n.color,!!n.pin,n.trash,n.dn||0,n.tm,n.text,n.rich||'',(n.labels||[]).join('\u0001'),n.tx,n.items.slice().sort((p,q)=>p.id<q.id?-1:1).map(i=>[i.id,i.t,i.d,i.i,i.o,i.u,i.c||0,i.x?1:0]),[...(n.imgs||[]),...(n.auds||[])].map(m=>[m.id,m.u||0,m.x?1:0,m.dur||0]).sort((p,q)=>p[0]<q[0]?-1:1),...(n.type==='board'?[(n.pins||[]).map(p=>[p.id,p.t,p.b,p.k||'',p.pn?1:0,p.u||0,p.c||0,p.x?1:0,p.s||'',p.sh||'',p.e||0,p.eh||'',JSON.stringify(p.ev||0)]).sort((p,q)=>p[0]<q[0]?-1:1)]:[])]);
 
 /* ---------- 화면 ---------- */
 const V={view:'memo',q:'',note:'',label:'',vm:(['card','list','compact'].includes(LS.get('nm-vm'))?LS.get('nm-vm'):'card'),dtab:LS.get('nm-dtab')==='list'?'list':'memo',sort:(['mod','cr','abc'].includes(LS.get('nm-sort'))?LS.get('nm-sort'):'mod'),kind:(['list','text','photo','voice','board'].includes(LS.get('nm-kind'))?LS.get('nm-kind'):'')};
@@ -2467,6 +2484,144 @@ async function bTidyUndo(nid){
   for(const it of u.items){const p=bPin(m,it.id);if(p&&!p.x){p.b=it.b;bTouch(m,p,true);k++;}}
   save();LS.set('nm-btidyundo','');if(BD.paint)BD.paint();toast(k+'장을 정리 전으로 되돌렸습니다');
 }
+/* ---------- 게시판 일정 공지: 카드 속 날짜·일정을 AI가 뽑아 위쪽에 "다가오는 일정"으로 모아 보여 준다 ---------- */
+/* 카드마다 p.ev=[{d:'YYYY-MM-DD',e:끝날짜,t:'HH:MM',l:'짧은 설명'}], p.eh=뽑을 때의 내용 표식. 내용을 고치면 표식이 달라져 다시 뽑을 대상이 된다 */
+const BEV_RE=/\d{1,2}\s*[\/.]\s*\d{1,2}|\d{1,2}\s*월|\d{1,2}\s*일|[월화수목금토일]요일|\([월화수목금토일]\)|다음\s*주|이번\s*주|내일|모레|내년|\d{4}\s*[년.\-\/]/;
+const bDated=p=>BEV_RE.test((p.t||'')+' '+(p.b||''));
+const bEvNeed=n=>bAct(n).filter(p=>bDated(p)&&p.eh!==bHash(p));
+const bYmd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const bWd=ymd=>'일월화수목금토'[new Date(ymd+'T00:00:00').getDay()];
+const bDiff=(ymd,base)=>Math.round((Date.parse(ymd+'T00:00:00')-Date.parse(base+'T00:00:00'))/864e5);
+const bEvOk=x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')&&!isNaN(Date.parse(x.date))&&+x.date.slice(0,4)>=2024&&+x.date.slice(0,4)<=2100&&String(x.label||'').trim();
+const BEV_PROMPT='다음은 교회 성도 기도제목 카드들입니다. 각 카드 본문에서 "날짜가 정해졌거나 정해질 일정"(수술·입원·진료·검사·시험·면접·여행·행사·이사·입대 등)만 뽑아 주세요. 규칙: ① 반드시 원문에 있는 일정만 뽑고 추측하지 마세요. 날짜를 알 수 없으면 건너뜁니다. ② date는 YYYY-MM-DD. 연도가 없으면 카드를 쓴 날(written) 기준으로 가장 가까운 앞으로의 날짜로 정합니다. "다음 주 수요일"·"내일" 같은 말도 written 기준으로 계산합니다. ③ 기간이면 date에 시작일, end에 끝나는 날(없으면 빈 문자열)을 넣습니다. ④ 시각이 있으면 time에 HH:MM, 없으면 빈 문자열. ⑤ label은 25자 이내 짧은 명사구로 무슨 일인지 적습니다(병원·장소 포함, 대상 이름은 카드 제목에 있으니 생략). ⑥ 나이·번호·몇 년 전·몇 개월 같은 기간이나 숫자는 일정이 아닙니다. ⑦ 일정이 없는 카드는 events를 빈 배열로 둡니다. 입력의 id를 그대로 돌려주세요.';
+let BEVBUSY=false;
+async function bEvExtract(nid){
+  const m=noteById(nid);if(!m)return;
+  const key=dwKey();if(!key){toast('Gemini API 키가 필요합니다. 설정(톱니) → 음성 받아쓰기에서 키를 넣어 주세요','err');return;}
+  if(BEVBUSY||BSUMBUSY||BTIDYBUSY)return;
+  let pins=bEvNeed(m);const skip=pins.filter(p=>bMask(p.b)!==p.b||bMask(p.t)!==p.t).length;pins=pins.filter(p=>bMask(p.b)===p.b&&bMask(p.t)===p.t);
+  if(!pins.length){toast(skip?'9자리 이상 숫자가 있는 카드만 남아 건너뜁니다':'새로 뽑을 일정이 없습니다');return;}
+  const chunks=[];for(let i=0;i<pins.length;i+=12)chunks.push(pins.slice(i,i+12));
+  if(LS.get('nm-bsumok')!=='1'){
+    const ok=await ask('카드 '+pins.length+'장에서 일정을 뽑을까요?','카드 내용이 구글(Gemini)로 전송됩니다(요청 '+chunks.length+'회). 무료 등급은 구글이 서비스 개선에 사용할 수 있습니다. 9자리 이상 숫자(전화번호 등)가 든 카드는 제외합니다.','뽑기');
+    if(!ok)return;LS.set('nm-bsumok','1');
+  }
+  BEVBUSY=true;let cards=0,evs=0,fail='';const today=bYmd(new Date());
+  if(BD.paint)BD.paint();
+  try{
+    for(let i=0;i<chunks.length;i++){
+      const ch=chunks[i];toast('AI가 일정을 뽑는 중… ('+(i+1)+'/'+chunks.length+')');
+      const src=ch.map(p=>({id:p.id,title:p.t||'',body:p.b||'',written:bYmd(new Date(bAt(p)||Date.now()))}));
+      const body={contents:[{parts:[{text:BEV_PROMPT+'\n오늘은 '+today+' ('+bWd(today)+'요일)입니다.\n\n'+JSON.stringify(src)}]}],generationConfig:{temperature:0,responseMimeType:'application/json',responseSchema:{type:'ARRAY',items:{type:'OBJECT',properties:{id:{type:'STRING'},events:{type:'ARRAY',items:{type:'OBJECT',properties:{date:{type:'STRING'},end:{type:'STRING'},time:{type:'STRING'},label:{type:'STRING'}},required:['date','label']}}},required:['id','events']}}}};
+      let res;try{res=await gGen(key,body,true);}catch(e){fail='연결에 실패했습니다';break;}
+      if(res.status===429){fail='무료 한도에 걸렸습니다. 잠시 뒤 다시 눌러 주세요';break;}
+      if(res.status===400||res.status===401||res.status===403){fail='Gemini API 키를 확인해 주세요';break;}
+      if(!res.ok){fail='일정 서버 오류 ('+res.status+')';break;}
+      let arr=[];try{const j=await res.json();arr=JSON.parse((((j.candidates||[])[0]||{}).content||{}).parts.map(x=>x.text||'').join('')||'[]');}catch(e){}
+      const mm=noteById(nid);if(!mm)break;
+      for(const r of Array.isArray(arr)?arr:[]){
+        const p=bPin(mm,r&&r.id),sc=src.find(x=>x.id===(r&&r.id));if(!p||!sc||p.x)continue;
+        const list=(Array.isArray(r.events)?r.events:[]).filter(bEvOk).slice(0,6).map(x=>({d:x.date,e:/^\d{4}-\d{2}-\d{2}$/.test(x.end||'')&&x.end>x.date?x.end:'',t:/^\d{1,2}:\d{2}$/.test(x.time||'')?x.time:'',l:String(x.label).trim().replace(/\s+/g,' ').slice(0,40)}));
+        const td=bYmd(new Date()),old=p.ev||[],key=x=>x.d+'|'+x.l;
+        list.forEach(x=>{const o=old.find(y=>key(y)===key(x));if(o&&o.z)x.z=o.z;});
+        old.forEach(o=>{if(!list.some(x=>key(x)===key(o))&&(o.z||(o.e||o.d)<td))list.push(o);});   /* 확인했거나 이미 지난 일정은 기록으로 보존 */
+        p.ev=list;p.eh=bHash(p);p.u=stamp(mm);cards++;evs+=list.filter(x=>!x.z).length;
+      }
+      mm.tm=mm.tx=now();save();if(BD.paint)BD.paint();
+    }
+  }finally{BEVBUSY=false;if(BD.paint)BD.paint();}
+  toast(fail?(cards?cards+'장 확인 · ':'')+fail:(evs?'일정 '+evs+'건을 뽑았습니다':'뽑을 일정이 없었습니다'),fail?'err':undefined);
+}
+const BEV_KEEP=7;   /* 지난 일정은 이 일수가 지나면 목록에서 빠지고 기록으로만 남는다 */
+function bEvAll(m){
+  const out=[];bAct(m).forEach(p=>(p.ev||[]).forEach((x,i)=>out.push({p,i,d:x.d,e:x.e||'',t:x.t||'',l:x.l,z:x.z||0,fresh:p.eh===bHash(p)})));
+  return out;
+}
+function bEvList(m){   /* 공지 목록: 확인하지 않았고, 끝난 지 7일이 안 된 일정 */
+  const lim=bYmd(new Date(Date.now()-BEV_KEEP*864e5));
+  return bEvAll(m).filter(x=>!x.z&&x.fresh&&(x.e||x.d)>=lim).sort((a,b)=>(a.d+(a.t||'99')).localeCompare(b.d+(b.t||'99')));
+}
+function bEvLog(m){   /* 기록: 확인했거나, 7일이 지나 자동으로 내려간 일정 (누적) */
+  const lim=bYmd(new Date(Date.now()-BEV_KEEP*864e5));
+  return bEvAll(m).filter(x=>x.z||(x.e||x.d)<lim).sort((a,b)=>b.d.localeCompare(a.d)||(b.t||'').localeCompare(a.t||''));
+}
+const bMD=y=>Number(y.slice(5,7))+'/'+Number(y.slice(8));
+function bEvPaint(box,m){
+  box.replaceChildren();const today=bYmd(new Date()),all=bEvList(m),log=bEvLog(m),need=bEvNeed(m).length,has=bAct(m).some(bDated);
+  box.hidden=!(all.length||log.length||has);if(box.hidden)return;
+  const up=all.filter(x=>(x.e||x.d)>=today),pastL=all.filter(x=>(x.e||x.d)<today).reverse(),rows=up.concat(pastL);
+  const hd=h('div','evh'),tt=h('button','evt');tt.type='button';
+  tt.innerHTML='<b>📅 다가오는 일정</b><small>'+(up.length?up.length+'건':'없음')+'</small>';
+  const fold=!!BD.evFold,ch=h('span','evc');ch.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(fold?'M6 9l6 6 6-6':'M6 15l6-6 6 6')+'"/></svg>';tt.appendChild(ch);
+  tt.onclick=()=>{BD.evFold=!BD.evFold;bEvPaint(box,m);};hd.appendChild(tt);
+  const bx=h('button','bdai evx');bx.type='button';bx.disabled=BEVBUSY||!need;
+  bx.innerHTML=ico('spark')+'<span>'+(BEVBUSY?'뽑는 중…':need?'일정 뽑기 ('+need+'장)':'뽑기 완료')+'</span>';
+  bx.title=need?'날짜가 든 카드에서 AI가 일정을 뽑아 위에 모아 보여 줍니다':'날짜가 든 카드는 모두 확인했습니다';bx.onclick=()=>bEvExtract(m.id);hd.appendChild(bx);box.appendChild(hd);
+  if(fold)return;
+  const lim=BD.evAll?rows.length:8,list=h('div','evl');
+  if(!rows.length)list.appendChild(h('div','evn',need?'「일정 뽑기」를 누르면 카드 속 날짜를 모아 보여 줍니다.':'다가오는 일정이 없습니다.'));
+  rows.slice(0,lim).forEach(x=>{
+    const dd=bDiff(x.d,today),endd=x.e||x.d,gone=endd<today,ing=!gone&&dd<0,
+      tag=gone?'D+'+bDiff(today,endd):ing?'진행 중':dd===0?'오늘':dd===1?'내일':'D-'+dd,hot=!gone&&(ing||dd<=7);
+    const r=h('div','evr'+(hot?' hot':'')+(gone?' gone':'')+(dd===0||ing?' now':''));r.dataset.ev=x.p.id;r.tabIndex=0;
+    const dt=h('span','evd');dt.innerHTML='<b>'+bMD(x.d)+'</b><i>'+bWd(x.d)+'</i>';
+    const mid=h('span','evm');mid.appendChild(h('span','evl2',x.l+(x.e?' ('+bMD(x.d)+'~'+bMD(x.e)+')':'')+(x.t?' · '+x.t:'')));
+    const who=(bKeyOf(x.p.t,false)||{}).right||bTitle(x.p);mid.appendChild(h('small',null,who));
+    const ok=h('button','evok','✓');ok.type='button';ok.title='확인했어요 (목록에서 내리고 기록에 보관)';ok.setAttribute('aria-label','확인했어요');ok.dataset.ok=x.p.id+'|'+x.i;
+    r.append(dt,mid,h('span','evk',tag),ok);list.appendChild(r);
+  });
+  if(rows.length>lim){const mo=h('button','evmore','일정 '+(rows.length-lim)+'건 더 보기');mo.type='button';mo.onclick=()=>{BD.evAll=true;bEvPaint(box,m);};list.appendChild(mo);}
+  box.appendChild(list);
+  if(log.length){
+    const lb=h('button','evlog');lb.type='button';lb.textContent='📜 지난 일정 기록 '+log.length+'건 '+(BD.evLog?'접기':'보기');
+    lb.onclick=()=>{BD.evLog=!BD.evLog;bEvPaint(box,m);};box.appendChild(lb);
+    if(BD.evLog){
+      const lg=h('div','evl evlg');
+      log.forEach(x=>{
+        const r=h('div','evr gone');r.dataset.ev=x.p.id;
+        const dt=h('span','evd');dt.innerHTML='<b>'+bMD(x.d)+'</b><i>'+x.d.slice(2,4)+'년</i>';
+        const mid=h('span','evm');mid.appendChild(h('span','evl2',x.l+(x.e?' ('+bMD(x.d)+'~'+bMD(x.e)+')':'')+(x.t?' · '+x.t:'')));
+        const who=(bKeyOf(x.p.t,false)||{}).right||bTitle(x.p);
+        mid.appendChild(h('small',null,who+' · '+(x.z?'확인 '+bMD(bYmd(new Date(x.z))):'자동 보관')));
+        r.append(dt,mid);
+        if(x.z){const rb=h('button','evok evrs','되돌리기');rb.type='button';rb.dataset.rs=x.p.id+'|'+x.i;r.appendChild(rb);}
+        lg.appendChild(r);
+      });
+      box.appendChild(lg);
+    }
+  }
+}
+function bEvMark(nid,ref,undo){
+  const m=noteById(nid);if(!m)return;const[pid,i]=ref.split('|'),p=bPin(m,pid),x=p&&(p.ev||[])[+i];if(!x)return;
+  if(undo)delete x.z;else x.z=Date.now();
+  p.u=stamp(m);m.tm=m.tx=now();save();if(BD.paint)BD.paint();
+  toast(undo?'목록으로 되돌렸습니다':'확인했습니다 · 기록에 보관됩니다');
+}
+/* ---------- 자동 병합: 새로 쓴 카드의 이름이 기존 카드와 같으면 기존 카드 아래에 내용을 붙이고 새 카드는 치운다 ---------- */
+const bAutoOn=()=>LS.get('nm-bautom')!=='0';
+function bUndoToast(msg,fn){
+  const t=h('div','toast',msg+' '),b=h('button','tundo','되돌리기');b.type='button';t.appendChild(b);
+  $('#toasts').appendChild(t);requestAnimationFrame(()=>t.classList.add('in'));
+  const kill=()=>{t.classList.remove('in');setTimeout(()=>t.remove(),250);};
+  b.onclick=()=>{kill();fn();};setTimeout(kill,9000);
+}
+function bAutoMerge(n,pid){
+  if(!bAutoOn()||!n||n.type!=='board')return false;
+  const p=bPin(n,pid);if(!p||!(p.b||'').trim()||!(p.t||p.b||'').trim())return false;
+  const k=bKey(p.t,p.b);if(!k.n||k.n.length<2)return false;
+  const c=bAct(n).filter(q=>q.id!==p.id&&(q.c||0)<(p.c||0)).filter(q=>{const x=bKey(q.t,q.b);return x.n===k.n&&(!x.g||!k.g||x.g===k.g)&&(!x.v||!k.v||x.v===k.v);})
+    .sort((a,b)=>(a.c||0)-(b.c||0));
+  if(!c.length)return false;
+  const d=c[0],prevB=d.b||'',d0=new Date(),stampLine='— '+(d0.getMonth()+1)+'/'+d0.getDate()+' 추가 —';
+  d.b=(prevB.replace(/\s+$/,'')?prevB.replace(/\s+$/,'')+'\n\n':'')+stampLine+'\n'+p.b.trim();
+  bTouch(n,d,true);p.x=1;p.u=stamp(n);n.tm=n.tx=now();save();
+  const nid=n.id,did=d.id,sid=p.id;
+  bUndoToast('「'+(k.n||'')+'」 기존 카드에 내용을 붙였습니다',()=>{
+    const m=noteById(nid);if(!m)return;const dd=bPin(m,did),ss=(m.pins||[]).find(x=>x.id===sid);if(!dd||!ss)return;
+    dd.b=prevB;bTouch(m,dd,true);delete ss.x;ss.u=stamp(m);m.tm=m.tx=now();save();BD.paint&&BD.paint();toast('병합을 되돌렸습니다');
+  });
+  return true;
+}
 function bOpen(n,fresh){
   const body=$('#edBody');body.replaceChildren();BD.q='';BD.selOn=false;BD.sel=new Set();
   const wrap=h('div','bd'),bar=h('div','bdbar');
@@ -2475,9 +2630,10 @@ function bOpen(n,fresh){
   const vb=h('button','ib bdv');vb.type='button';bar.append(q,sel,vb);
   const cr=h('div','bdcrow'),cnt=h('span','bdct'),ai=h('button','bdai'),im=h('button','bdai bdim');ai.type='button';im.type='button';im.innerHTML=ico('down')+'<span>가져오기</span>';im.title='마을 기도제목 파일(.html)을 가정별 카드로 가져오기';const sb=h('button','bdai bdim'),sa=h('button','bdai bdim'),mv=h('button','bdai'),sx=h('button','bdai bdim');for(const x of [sb,sa,mv,sx])x.type='button';sb.innerHTML=ico('check')+'<span>선택</span>';sb.title='카드를 골라 다른 게시판으로 옮기기·나누기';sa.textContent='전체';mv.textContent='옮기기';sx.textContent='취소';const tf=h('button','bdai bdim');tf.type='button';tf.textContent='정리';tf.title='선택한 카드를 AI로 줄바꿈 정리';cr.append(cnt,sb,sa,tf,mv,sx,im,ai);const area=h('div','bdarea');
   const add=h('button','bdadd');add.type='button';add.innerHTML=ico('plus')+'<span>새 카드</span>';
-  wrap.append(bar,cr,area);body.append(wrap,add);
+  const evb=h('div','bdev');evb.hidden=true;
+  wrap.append(bar,cr,evb,area);body.append(wrap,add);
   const paint=()=>{
-    const m=cur();if(!m||m.type!=='board')return;const all=bAct(m).length,ls=bList(m);BD.ord=ls.map(p=>p.id);
+    const m=cur();if(!m||m.type!=='board')return;const all=bAct(m).length,ls=bList(m);BD.ord=ls.map(p=>p.id);bEvPaint(evb,m);
     cnt.textContent=BD.q.trim()?all+'장 중 '+ls.length+'장':(all?'카드 '+all+'장':'');
     const need=bNeed(m).length,anyLong=bAct(m).some(bLong);ai.hidden=!anyLong;ai.disabled=BSUMBUSY||!need;ai.innerHTML=ico('spark')+'<span>'+(BSUMBUSY?'요약 중…':need?'AI 요약 ('+need+'장)':'요약 완료')+'</span>';ai.title=need?'긴 카드를 AI가 한 줄로 요약해 카드 위에 보여 줍니다':'모든 카드가 요약되어 있습니다';
     const so=!!BD.selOn;if(so){const ids=new Set(ls.map(p=>p.id));for(const i of [...BD.sel])if(!bAct(m).some(p=>p.id===i))BD.sel.delete(i);cnt.textContent=BD.sel.size+'장 선택';}
@@ -2500,6 +2656,7 @@ function bOpen(n,fresh){
       area.appendChild(sec);
     }
   };
+  evb.addEventListener('click',e=>{const o=e.target.closest('[data-ok]'),u=e.target.closest('[data-rs]');if(o){bEvMark(n.id,o.dataset.ok);return;}if(u){bEvMark(n.id,u.dataset.rs,true);return;}const r=e.target.closest('[data-ev]');if(r&&!BD.selOn)bCard(n.id,r.dataset.ev);});
   BD.paint=paint;
   q.addEventListener('input',()=>{BD.q=q.value;paint();});
   sel.addEventListener('change',()=>{BD.sort=sel.value;LS.set('nm-bsort',BD.sort);paint();});
@@ -2541,7 +2698,7 @@ function bDlg(){
   const P=()=>{const n=noteById(BD.nid);return n?{n,p:bPin(n,BD.pid)}:{};};
   g('#piT').placeholder='제목 (예: 김철수 가정)';g('#piB').placeholder='내용 (예: 기도제목)';
   for(const [k,nm] of BCOL){const b=h('button','c-'+(k||'none'));b.type='button';b.dataset.k=k;b.title=nm;b.setAttribute('aria-label',nm);g('#piCols').appendChild(b);}
-  g('#piT').addEventListener('input',()=>{const {n,p}=P();if(!p)return;p.t=g('#piT').value;bTouch(n,p,true);BD.paint&&BD.paint();g('#piInfo').textContent=bInfo(p);});
+  g('#piT').addEventListener('input',()=>{const {n,p}=P();if(!p)return;(BD.edd=BD.edd||new Set()).add(p.id);p.t=g('#piT').value;bTouch(n,p,true);BD.paint&&BD.paint();g('#piInfo').textContent=bInfo(p);});
   g('#piB').addEventListener('input',()=>{const {n,p}=P();if(!p)return;p.b=g('#piB').value;bTouch(n,p,true);grow(g('#piB'));BD.paint&&BD.paint();g('#piInfo').textContent=bInfo(p);bFill();});
   g('#piT').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();g('#piB').focus();}});
   g('#piCols').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const {n,p}=P();if(!p)return;p.k=b.dataset.k;LS.set('nm-bcol',p.k);bTouch(n,p);bFill();BD.paint&&BD.paint();});
@@ -2557,6 +2714,7 @@ function bDlg(){
   d.addEventListener('close',()=>{
     const n=noteById(BD.nid),p=n&&(n.pins||[]).find(x=>x.id===BD.pid);
     if(p&&!p.x&&!(p.t||'').trim()&&!(p.b||'').trim()){p.x=1;p.u=stamp(n);save();}   /* 아무것도 안 쓴 카드는 남기지 않음 */
+    const ids=[...(BD.edd||[])];BD.edd=new Set();let merged=false;if(n)ids.forEach(id=>{if(bAutoMerge(n,id))merged=true;});
     BD.paint&&BD.paint();
   });
   /* 좌우로 밀어 이웃 카드로 */
@@ -2584,7 +2742,7 @@ function bCard(nid,pid,fresh){
   const n=noteById(nid);if(!n||!bPin(n,pid))return;
   const d=bDlg();BD.nid=nid;BD.pid=pid;bFill(fresh);
   if(!d.open)d.showModal();
-  if(fresh)setTimeout(()=>{try{d.querySelector('#piT').focus();}catch(e){}},60);
+  if(fresh){(BD.edd=BD.edd||new Set()).add(pid);setTimeout(()=>{try{d.querySelector('#piT').focus();}catch(e){}},60);}
 }
 /* 이전·다음 카드 (보이는 순서 기준). stay=true: 삭제 뒤 이웃 카드(없으면 닫기) */
 function bGo(dir,stay){
@@ -3193,7 +3351,8 @@ function bindEd(){
     m.querySelector('[data-m=aifmt]').hidden=n.type!=='text';
     m.querySelector('[data-m=bfmt]').hidden=n.type!=='board';
     {const u=bTidyUndoGet();m.querySelector('[data-m=bfmtundo]').hidden=!(n.type==='board'&&u&&u.nid===n.id&&u.items&&u.items.length);}
-    m.querySelector('[data-m=bsel]').hidden=m.querySelector('[data-m=bmerge]').hidden=n.type!=='board';
+    m.querySelector('[data-m=bsel]').hidden=m.querySelector('[data-m=bmerge]').hidden=m.querySelector('[data-m=bautom]').hidden=n.type!=='board';
+    m.querySelector('[data-m=bautom]').textContent='같은 이름 카드 자동 병합: '+(bAutoOn()?'켜짐':'꺼짐');
     m.querySelector('[data-m=chk]').hidden=n.type==='photo'||n.type==='voice'||n.type==='board';
     m.querySelector('[data-m=chk]').textContent=n.type==='list'?'체크박스 숨기기 (일반 메모로)':'체크박스 표시 (체크리스트로)';
     m.hidden=!m.hidden;$('#fbPop').hidden=true;$('#edLbl').hidden=true;});
@@ -3209,6 +3368,7 @@ function bindEd(){
     else if(k==='bfmtundo'){bTidyUndo(n.id);}
     else if(k==='bsel'){if(BD.selStart)BD.selStart();}
     else if(k==='bmerge'){bMerge(n.id);}
+    else if(k==='bautom'){LS.set('nm-bautom',bAutoOn()?'0':'1');toast(bAutoOn()?'같은 이름 카드를 자동으로 합칩니다':'자동 병합을 껐습니다');}
     else if(k==='cal'){calSync(true);}
     else if(k==='sc'){scOpen(n);}
     else if(k==='wg'){n.wg=!n.wg;n.wgt=n.wg?now():0;touchMeta(n);$('#edMenu').hidden=true;edMeta();snapSoon();toast(n.wg?'위젯으로 설정했습니다 · 윈도우 위젯 보드에서 「늘메모 포스트잇」을 추가하면 나타납니다':'위젯에서 뺐습니다');}
