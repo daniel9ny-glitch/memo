@@ -28,7 +28,7 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%;overscroll-behavior-y:none}
+html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--fg);font:14.5px/1.5 'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input,textarea,select{font:inherit;color:inherit}
@@ -1108,7 +1108,7 @@ dialog#dlgPi[open]{display:flex;flex-direction:column;animation:askin .14s ease-
 
 <script>
 (()=>{'use strict';
-const VER='2.27';
+const VER='2.28';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const now=()=>Date.now();
@@ -4039,6 +4039,24 @@ function bindSet(){
   $('#fBak').addEventListener('change',e=>{if(e.target.files[0])importAll(e.target.files[0]);e.target.value='';});
   $('#verTag').textContent='늘메모 v'+VER;
 }
+/* 당겨서 새로고침 막기: CSS로 스크롤 규칙을 건드리지 않고, 맨 위에서 아래로 끄는 순간만 막는다 (그 밖의 스크롤은 건드리지 않음) */
+(function(){
+  let y0=0,x0=0,ok=false;
+  const atTop=el=>{
+    const se=document.scrollingElement||document.documentElement;if(se.scrollTop>0&&!document.querySelector('dialog[open]'))return false;   /* 열린 창 뒤의 본문은 보지 않음 */
+    for(;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement){
+      if(el.scrollTop>0)return false;   /* 어느 스크롤 칸이든 맨 위가 아니면 평소처럼 스크롤 */
+    }
+    return true;
+  };
+  addEventListener('touchstart',e=>{ok=e.touches.length===1&&atTop(e.target);if(ok){y0=e.touches[0].clientY;x0=e.touches[0].clientX;}},{passive:true});
+  addEventListener('touchmove',e=>{
+    if(!ok||e.touches.length!==1)return;
+    const dy=e.touches[0].clientY-y0,dx=e.touches[0].clientX-x0;
+    if(dy>4&&Math.abs(dy)>Math.abs(dx)&&e.cancelable)e.preventDefault();   /* 맨 위에서 아래로 끌기 → 새로고침 동작만 취소 */
+    else if(dy<-4)ok=false;   /* 위로 밀기 시작하면 이번 터치는 막지 않음 */
+  },{passive:false});
+})();
 function init(){
   applyTheme();load();autoPurge();gRestore();
   fabInit();applyLook();$('#logo').innerHTML=ico('check');$('#icSearch').innerHTML=ico('search');$('#qx').innerHTML=ico('x');$('#bSync').innerHTML=ico('cloud');$('#gsIco').innerHTML=ico('cloud');$('#scX').innerHTML=ico('x');$('#rtX').innerHTML=ico('x');$('#syncX').innerHTML=ico('x');$('#bSet').innerHTML=ico('gear');$('#setX').innerHTML=ico('x');
