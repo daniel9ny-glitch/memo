@@ -888,6 +888,7 @@ dialog.bpk::backdrop{background:rgba(0,0,0,.45)}
 .pi .empty2{color:var(--fg2);font-size:13px}
 .bdarea.read .pr{display:block;width:100%;margin:0 0 12px;padding:12px 14px 10px;border-radius:12px;text-align:left;background:var(--nc,var(--bg));border:1px solid color-mix(in srgb,var(--fg) 16%,transparent);border-left:6px solid color-mix(in srgb,var(--fg) 35%,var(--nc,var(--bg)));color:var(--fg);box-shadow:0 1px 4px rgba(0,0,0,.14)}
 .pr h3{margin:0 0 5px;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.pbd b.nm{font-weight:800;color:var(--fg)}
 .pr .pbd{font-size:14.5px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
 .pr .pf{display:block;margin-top:8px;font-size:11.5px;color:var(--fg2)}
 .bdnone{padding:34px 12px;text-align:center;color:var(--fg2);font-size:13.5px;line-height:1.6}.bdnone b{display:block;color:var(--fg);font-size:15px;margin-bottom:4px}
@@ -1127,7 +1128,7 @@ dialog#dlgPi[open]{display:flex;flex-direction:column;animation:askin .14s ease-
 
 <script>
 (()=>{'use strict';
-const VER='2.35';
+const VER='2.36';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const now=()=>Date.now();
@@ -2206,7 +2207,7 @@ function bPiEl(p){
   if((p.t||'').trim())b.appendChild(h('div','pt',p.t.trim()));
   const sm=bSum(p);
   if(sm){const e=h('div','psum'),x=h('div','psx');x.innerHTML=bSumHtml(sm);e.appendChild(x);b.appendChild(e);}
-  else if((p.b||'').trim())b.appendChild(h('div','pbd',p.b));
+  else if((p.b||'').trim())b.appendChild(bBd(p.b));
   else if(!(p.t||'').trim())b.appendChild(h('div','empty2','빈 카드'));
   b.appendChild(h('small','pf',mdate(bAt(p))));
   return b;
@@ -2215,8 +2216,8 @@ function bReadEl(p){
   const b=h('button','pr c-'+(p.k||'none'));b.type='button';b.dataset.id=p.id;
   b.appendChild(h('h3',null,(p.pn?'📌 ':'')+bTitle(p)));
   const sm=bSum(p);if(sm){const e=h('div','psum');e.innerHTML=bSumHtml(sm);b.appendChild(e);}
-  if((p.t||'').trim()&&(p.b||'').trim())b.appendChild(h('div','pbd',p.b));
-  else if(!(p.t||'').trim()&&(p.b||'').trim().split('\n').length>1)b.appendChild(h('div','pbd',(p.b||'').split('\n').slice(1).join('\n')));
+  if((p.t||'').trim()&&(p.b||'').trim())b.appendChild(bBd(p.b));
+  else if(!(p.t||'').trim()&&(p.b||'').trim().split('\n').length>1)b.appendChild(bBd((p.b||'').split('\n').slice(1).join('\n')));
   b.appendChild(h('small','pf','수정 '+mdate(bAt(p))));
   return b;
 }
@@ -2227,11 +2228,13 @@ const bHash=p=>{const t='v3\u0001'+(p.t||'')+'\u0001'+(p.b||'');let a=5381;for(l
 const bNorm=t=>String(t).replace(/\\n/g,'\n').split(/\r?\n/).map(l=>l.replace(/\s+/g,' ').replace(/[.。]$/,'').trim().slice(0,100)).filter(Boolean).slice(0,8).join('\n');
 const bLong=p=>(p.b||'').trim().length>BSUM_MIN;
 const bFresh=p=>!!p.s&&p.sh===bHash(p);
+const bPlain=t=>String(t||'').replace(/\*\*/g,'');   /* 굵은 글씨 표시(**) 제거본: 요약·일정·이름 인식에 쓴다 */
+function bBd(text){const e=h('div','pbd');e.innerHTML=String(text||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/\*\*([^*\n]+?)\*\*/g,'<b class="nm">$1</b>');return e;}
 function bSetBody(p,nb){   /* 줄바꿈만 달라지는 본문 교체: 이미 만들어 둔 요약·일정·정리 완료 표식을 잃지 않게 새 해시로 옮긴다 */
   const h0=bHash(p),s0=p.sh===h0,e0=p.eh===h0;p.b=nb;const h1=bHash(p);
   if(s0)p.sh=h1;if(e0)p.eh=h1;
 }
-const bTidyNeed=n=>bAct(n).filter(p=>(p.b||'').trim().length>=20&&bMask(p.b)===p.b&&p.th!==bHash(p));
+const bTidyNeed=n=>bAct(n).filter(p=>(p.b||'').trim().length>=20&&bMask(p.b)===p.b&&p.th!==bHash(p)+'t2');
 const bSum=p=>bFresh(p)?p.s:'';
 /* 요약 표시: 한 줄이면 ✦ 한 줄, 여러 기도제목이면 줄마다 앞에 점(•)을 붙여 서로 다른 기도제목임을 보여 준다 */
 const bSumHtml=t=>{const L=String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);return L.length>1?L.map(l=>'<div class="pl"><b>•</b>'+esc(l)+'</div>').join(''):'<i>✦</i>'+esc(L[0]||'');};
@@ -2253,7 +2256,7 @@ async function bSummarize(nid,pins){
     for(let i=0;i<pins.length;i+=12){
       const chunk=pins.slice(i,i+12),src=chunk.map(p=>({id:p.id,t:bMask(p.t),b:bMask(p.b),h:bHash(p)}));
       toast('AI 요약 중… ('+Math.min(i+12,total)+'/'+total+')');
-      const body={contents:[{parts:[{text:BSUM_PROMPT+'\n\n'+JSON.stringify(src.map(x=>({id:x.id,title:x.t,body:x.b})))}]}],generationConfig:{temperature:.2,responseMimeType:'application/json',responseSchema:{type:'ARRAY',items:{type:'OBJECT',properties:{id:{type:'STRING'},s:{type:'STRING'}},required:['id','s']}}}};
+      const body={contents:[{parts:[{text:BSUM_PROMPT+'\n\n'+JSON.stringify(src.map(x=>({id:x.id,title:x.t,body:bPlain(x.b)})))}]}],generationConfig:{temperature:.2,responseMimeType:'application/json',responseSchema:{type:'ARRAY',items:{type:'OBJECT',properties:{id:{type:'STRING'},s:{type:'STRING'}},required:['id','s']}}}};
       let res;try{res=await gGen(key,body,true);}catch(e){fail='연결에 실패했습니다';break;}
       if(res.status===429){fail='무료 한도에 걸렸습니다. 잠시 뒤 다시 눌러 주세요';break;}
       if(res.status===400||res.status===401||res.status===403){let m='';try{m=((await res.json()).error||{}).message||'';}catch(e){}fail=/API key/i.test(m)||res.status!==400?'Gemini API 키를 확인해 주세요':'요약 요청 오류 (400)';break;}
@@ -2308,10 +2311,10 @@ function bParseText(txt){   /* 입력창 형식: "1. 목장" / "목원: …" / "
   return out;
 }
 /* 카드 짝 찾기용 열쇠: 목장 + 대표 이름. "류동석/홍수진 가정"·"최예찬(78)/김민정(80) 가정"·"서춘자 집사" → 첫 사람 이름만 */
-const bKeyName=t=>String(t||'').trim().replace(/\(.*?\)/g,'').split(/[\/,·\s]/)[0].replace(/(집사|가정|님|목사|사모|장로|권사)$/,'').trim();
+const bKeyName=t=>String(t||'').replace(/\*\*/g,'').trim().replace(/\(.*?\)/g,'').split(/[\/,·\s]/)[0].replace(/(집사|가정|님|목사|사모|장로|권사)$/,'').trim();
 const BSEP=/[|ㅣ│｜¦]/;   /* 한글 자음·모음 ㅣ를 세로줄 대신 친 경우도 같은 구분선으로 본다 */
 function bKeyOf(str,needSlash){
-  const t=String(str||'').trim(),i=t.search(BSEP);if(i<0)return null;
+  const t=String(str||'').replace(/\*\*/g,'').trim(),i=t.search(BSEP);if(i<0)return null;
   const left=t.slice(0,i).trim(),right=t.slice(i+1).trim();if(!left||left.length>24)return null;
   const parts=left.split('/').map(x=>x.trim()).filter(Boolean);if(needSlash&&parts.length<2)return null;
   return {v:parts.length>=2?parts[0]:(parts[0]||''),g:parts.length>=2?parts[1]:'',right};
@@ -2323,7 +2326,7 @@ function bKey(title,body){
   const own=bKeyOf(title,false);
   return {v:k.v,g:k.g,n:bKeyName(own?k.right:title)};
 }
-const bBodyKey=t=>String(t||'').replace(/^\s*(?:\d+[.)]|[-–•·*])\s*/gm,'').replace(/\s+/g,'');
+const bBodyKey=t=>String(t||'').replace(/\*\*/g,'').replace(/^\s*(?:\d+[.)]|[-–•·*])\s*/gm,'').replace(/\s+/g,'');
 function bBuild(src,vil){
   const out=[];src.groups.forEach((g,gi)=>{g.fams.forEach(f=>{
     const items=f.items||[];let body='';
@@ -2410,6 +2413,7 @@ async function bMerge(destId){
 const TIDY_PROMPT='다음 메모의 줄바꿈과 문단 모양만 읽기 좋게 정리하세요. 규칙: ① 글자·단어·숫자·기호를 추가·삭제·수정하지 마세요(맞춤법·띄어쓰기도 고치지 말고 공백과 줄바꿈만 조정). 요약하거나 다시 쓰지 마세요. ② 문장 중간에서 줄을 바꾸지 말고 문장이 끝나는 곳에서 바꿉니다. ③ 주제나 화자가 바뀌면 빈 줄 하나로 문단을 나눕니다. ④ 번호(1. 2.)·기호(-, •) 목록은 항목마다 한 줄씩 나누고 번호 순서와 들여쓰기를 맞춥니다. ⑤ 이미 잘 나뉜 곳은 그대로 둡니다. ⑥ 불필요하게 겹친 빈 줄과 줄 끝 공백은 정리합니다. 정리한 전체 글을 text 항목에 담아 주세요.';
 let TIDYBUSY=false;
 const tidyNorm=t=>String(t||'').replace(/\s+/g,'');
+const bTidyNorm=t=>String(t||'').replace(/\*\*/g,'').replace(/\s+/g,'');
 async function aiTidy(n){
   const ta=$('#edBody .etx');if(!ta||!n||n.type!=='text')return;
   const key=dwKey();
@@ -2444,18 +2448,18 @@ async function aiTidy(n){
   }finally{TIDYBUSY=false;}
 }
 /* ---------- 게시판 전체(또는 선택한) 카드 AI 글 정리 + 마지막 정리 되돌리기 ---------- */
-const BTIDY_PROMPT='아래는 게시판 카드들의 본문입니다(JSON 배열: id, body). 각 카드 본문의 줄바꿈과 문단 모양만 읽기 좋게 정리해 같은 id로 text에 담아 돌려주세요. 규칙: ① 글자·단어·숫자·기호를 추가·삭제·수정하지 마세요(맞춤법·띄어쓰기도 고치지 말고 공백과 줄바꿈만 조정). 요약하거나 다시 쓰지 마세요. ② 문장 중간에서 줄을 바꾸지 말고 문장이 끝나는 곳에서 바꿉니다. ③ 서로 다른 기도제목·주제는 줄을 나누고, 번호(1. 2.)·기호 목록은 항목마다 한 줄씩 나누며 번호 순서를 맞춥니다. ④ 이미 잘 나뉜 카드는 그대로 둡니다. ⑤ 카드끼리 내용을 섞지 마세요.';
+const BTIDY_PROMPT='아래는 교회 기도 게시판 카드들의 본문입니다(JSON 배열: id, body). 각 카드 본문을 읽기 좋게 정리해 같은 id로 text에 담아 돌려주세요. 규칙: ① 줄바꿈·공백 조정과 사람 이름 굵게 표시(**이름**) 외에는 아무것도 바꾸지 마세요. 글자·단어·숫자·기호를 추가·삭제·수정하지 말고 맞춤법·띄어쓰기도 고치지 말며 요약하거나 다시 쓰지 마세요. ② 사람 이름은 **이름** 처럼 앞뒤에 별표 두 개씩만 붙여 굵게 합니다. 기도의 주체(기도하는 사람·본인)와 대상(자녀·가족·지인 등 기도 받는 사람)의 이름이 한눈에 드러나게 하려는 것입니다. 이름만 굵게 하고 집사님·성도님 같은 호칭, 조사(은·는·이·가), 나이, 대명사, 교회·장소·병원 이름은 굵게 하지 마세요. 이미 **로 감싼 이름은 그대로 두고, 이름이 아닌 단어는 굵게 하지 마세요. ③ 한 줄(한 항목) 안에 서로 다른 기도제목이 여러 개 섞여 있으면 기도제목마다 줄을 나눕니다. 줄은 문장이 끝나는 곳이나, 기도제목이 바뀌는 곳의 쉼표·연결어미(~하고, ~며, 및 등) 바로 뒤에서만 바꾸고, 하나의 기도제목을 중간에서 끊지 마세요. 번호 항목 안에서 나눈 둘째 줄부터는 번호 없이 앞에 공백 두 칸을 넣어 같은 항목임이 보이게 합니다. ④ 서로 다른 항목(번호·기호 목록)은 항목마다 한 줄씩 나누고 번호 순서를 맞춥니다. ⑤ 이미 잘 나뉜 카드는 그대로 두되 이름 굵게 표시만 더합니다. ⑥ 카드끼리 내용을 섞지 마세요.';
 let BTIDYBUSY=false;
 const bTidyUndoGet=()=>{try{return JSON.parse(LS.get('nm-btidyundo')||'null');}catch(e){return null;}};
 async function bTidy(nid,ids){
   const m=noteById(nid);if(!m)return;
   const key=dwKey();if(!key){toast('Gemini API 키가 필요합니다. 설정(톱니) → 음성 받아쓰기에서 키를 넣어 주세요','err');return;}
   if(BTIDYBUSY||BSUMBUSY)return;
-  let pins=ids?bAct(m).filter(p=>ids.includes(p.id)&&(p.b||'').trim().length>=20):bAct(m).filter(p=>(p.b||'').trim().length>=20&&p.th!==bHash(p));
+  let pins=ids?bAct(m).filter(p=>ids.includes(p.id)&&(p.b||'').trim().length>=20):bAct(m).filter(p=>(p.b||'').trim().length>=20&&p.th!==bHash(p)+'t2');
   const skip=pins.filter(p=>bMask(p.b)!==p.b).length;pins=pins.filter(p=>bMask(p.b)===p.b);
   if(!pins.length){toast(skip?'9자리 이상 숫자가 있는 카드만 있어 건너뜁니다':ids?'정리할 카드가 없습니다 (본문이 너무 짧음)':'정리할 카드가 없습니다 · 모두 정리되어 있습니다');return;}
   const chunks=[];{let cur=[],sz=0;for(const p of pins){const l=(p.b||'').length;if(cur.length&&(cur.length>=8||sz+l>9000)){chunks.push(cur);cur=[];sz=0;}cur.push(p);sz+=l;}if(cur.length)chunks.push(cur);}
-  const ok=await ask('카드 '+pins.length+'장을 AI로 정리할까요?','카드 본문이 구글(Gemini)로 전송됩니다(요청 '+chunks.length+'회). 무료 등급은 구글이 서비스 개선에 사용할 수 있습니다. 글자는 바꾸지 않고 줄바꿈만 정리하며, 끝난 뒤 ⋮ 메뉴의 「마지막 AI 정리 되돌리기」로 되돌릴 수 있습니다.'+(skip?'\n(9자리 이상 숫자가 있는 '+skip+'장은 제외)':''),'정리');
+  const ok=await ask('카드 '+pins.length+'장을 AI로 정리할까요?','카드 본문이 구글(Gemini)로 전송됩니다(요청 '+chunks.length+'회). 무료 등급은 구글이 서비스 개선에 사용할 수 있습니다. 글자는 바꾸지 않고 줄바꿈과 사람 이름 굵게 표시(**이름**)만 더하며, 한 줄에 섞인 기도제목은 줄을 나눕니다. 끝난 뒤 ⋮ 메뉴의 「마지막 AI 정리 되돌리기」로 되돌릴 수 있습니다.'+(skip?'\n(9자리 이상 숫자가 있는 '+skip+'장은 제외)':''),'정리');
   if(!ok)return;
   BTIDYBUSY=true;let done=0,same=0,bad=0,fail='';const undo=[];if(BD.paint)BD.paint();
   try{
@@ -2472,9 +2476,9 @@ async function bTidy(nid,ids){
         const r=(Array.isArray(arr)?arr:[]).find(x=>x&&x.id===p.id),cur=bPin(mm,p.id);
         if(!r||!cur||typeof r.text!=='string'){bad++;continue;}
         const out=r.text.replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').replace(/[ \t]+$/gm,'').trim();
-        if(tidyNorm(out)!==tidyNorm(cur.b)){bad++;cur.th=bHash(cur);continue;}   /* 글자가 달라졌으면 적용하지 않는다 (다시 시도해도 같으니 정리 대상에서는 뺀다) */
-        if(out===(cur.b||'').trim()){same++;cur.th=bHash(cur);continue;}
-        undo.push({id:cur.id,b:cur.b});bSetBody(cur,out);cur.th=bHash(cur);bTouch(mm,cur,true);done++;
+        if(bTidyNorm(out)!==bTidyNorm(cur.b)){bad++;cur.th=bHash(cur)+'t2';continue;}   /* 글자가 달라졌으면 적용하지 않는다 (다시 시도해도 같으니 정리 대상에서는 뺀다) */
+        if(out===(cur.b||'').trim()){same++;cur.th=bHash(cur)+'t2';continue;}
+        undo.push({id:cur.id,b:cur.b});bSetBody(cur,out);cur.th=bHash(cur)+'t2';bTouch(mm,cur,true);done++;
       }
       save();if(BD.paint)BD.paint();
     }
@@ -2517,7 +2521,7 @@ async function bEvExtract(nid,all){
   try{
     for(let i=0;i<chunks.length;i++){
       const ch=chunks[i];toast('AI가 일정을 뽑는 중… ('+(i+1)+'/'+chunks.length+')');
-      const src=ch.map(p=>({id:p.id,title:p.t||'',body:p.b||'',written:bYmd(new Date(bAt(p)||Date.now()))}));
+      const src=ch.map(p=>({id:p.id,title:p.t||'',body:bPlain(p.b),written:bYmd(new Date(bAt(p)||Date.now()))}));
       const body={contents:[{parts:[{text:BEV_PROMPT+'\n오늘은 '+today+' ('+bWd(today)+'요일)입니다.\n\n'+JSON.stringify(src)}]}],generationConfig:{temperature:0,responseMimeType:'application/json',responseSchema:{type:'ARRAY',items:{type:'OBJECT',properties:{id:{type:'STRING'},events:{type:'ARRAY',items:{type:'OBJECT',properties:{date:{type:'STRING'},end:{type:'STRING'},time:{type:'STRING'},label:{type:'STRING'}},required:['date','label']}}},required:['id','events']}}}};
       let res;try{res=await gGen(key,body,true);}catch(e){fail='연결에 실패했습니다';break;}
       if(res.status===429){fail='무료 한도에 걸렸습니다. 잠시 뒤 다시 눌러 주세요';break;}
