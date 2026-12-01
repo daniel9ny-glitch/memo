@@ -161,7 +161,7 @@ dialog#ed[open]{display:flex;flex-direction:column}
 .etop{display:flex;align-items:center;gap:2px;padding:max(6px,env(safe-area-inset-top)) 6px 0 6px;flex:none}.etop .sp{flex:1}
 .etop .ib{width:46px;height:46px;border-radius:14px}
 .etop #edBack{border-radius:50%}
-.etop #edPin,.etop #edDone{background:color-mix(in srgb,var(--fg) 10%,transparent);margin-left:8px;color:var(--fg)}
+.etop #edPin,.etop #edDone,.etop #edTidy{background:color-mix(in srgb,var(--fg) 10%,transparent);margin-left:8px;color:var(--fg)}
 .etop #edPin.on{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent)}
 .etop #edDone.on{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent)}
 .eh{display:flex;align-items:center;padding:4px 18px 2px 18px;gap:4px;flex:none}
@@ -557,7 +557,7 @@ dialog#set,dialog#dlgSync,dialog#dlgSc{border-radius:24px}
 /* ===== 메모 위(색 있는 배경)에서는 반투명 대신 또렷한 단색 면 ===== */
 .add{background:var(--accent);color:var(--accent-fg);border:0;border-radius:14px;height:48px;box-shadow:0 1px 2px rgba(0,0,0,.18)}
 .add:hover,.add:active{background:color-mix(in srgb,var(--accent) 88%,var(--fg));color:var(--accent-fg)}
-.etop #edPin,.etop #edDone{background:color-mix(in srgb,var(--fg) 11%,var(--nc,var(--bg)));color:var(--fg)}
+.etop #edPin,.etop #edDone,.etop #edTidy{background:color-mix(in srgb,var(--fg) 11%,var(--nc,var(--bg)));color:var(--fg)}
 .etop #edPin.on,.etop #edDone.on{background:var(--accent);color:var(--accent-fg)}
 .eic{background:color-mix(in srgb,var(--fg) 10%,var(--nc,var(--bg)));color:var(--fg)}.eic:hover{background:color-mix(in srgb,var(--fg) 17%,var(--nc,var(--bg)))}
 .dock .ef .btn{background:var(--accent);color:var(--accent-fg)}
@@ -899,6 +899,7 @@ dialog#dlgPi[open]{display:flex;flex-direction:column;animation:askin .14s ease-
 .aiq{display:flex;gap:8px;align-items:flex-end}
 .aiq textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:18px;padding:9px 14px;font:inherit;font-size:15px;background:transparent;color:inherit;max-height:120px;min-height:40px;box-sizing:border-box}
 #aiSend{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--accent,#3b6cf0);color:var(--accent-fg,#fff);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}#aiSend.stop{background:var(--danger,#d04646);color:var(--bg,#fff)}
+#edTidy{display:inline-flex;align-items:center;justify-content:center}#edTidy[hidden]{display:none}#edTidy svg{width:22px;height:22px}
 #edAi{display:inline-flex;align-items:center;justify-content:center}#edAi svg{width:22px;height:22px}
 </style>
 </head>
@@ -1108,7 +1109,7 @@ dialog#dlgPi[open]{display:flex;flex-direction:column;animation:askin .14s ease-
 
 <script>
 (()=>{'use strict';
-const VER='2.28';
+const VER='2.29';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const now=()=>Date.now();
@@ -2738,6 +2739,7 @@ function edMeta(){
   const n=cur(),d=$('#ed');if(!n)return;
   d.className=colorOf(n);$('#edCal').hidden=n.id!==CAL_ID;
   $('#edDone').classList.toggle('on',!!n.dn);$('#edDone').title=n.dn?'완료 취소 (다시 진행 중으로)':'완료로 처리';$('#edDone').setAttribute('aria-label',$('#edDone').title);
+  {const tb=$('#edTidy');if(tb)tb.hidden=n.type!=='text';}
   $('#edPin').classList.toggle('on',!!n.pin);$('#edPin').innerHTML=mi(n.pin?'pinF':'pinO');$('#edDone').innerHTML=mi(n.dn?'doneF':'doneO');$('#edPin').title=n.pin?'고정 해제':'고정';
   $$('#edPal .sw').forEach(s=>s.classList.toggle('on',s.dataset.c===(n.color||'')));
   $('#edFmt').hidden=!isTxt(n);
@@ -4361,6 +4363,7 @@ function aiInit(){
   /* 편집창은 비모달이라 Esc를 직접 처리 */
   document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const o=$('#ed');if(!o||!o.open||d.contains(document.activeElement))return;if($$('dialog[open]').some(x=>x!==o&&x.matches(':modal')))return;closeEd();});
   /* 편집창 위쪽 버튼 */
+  {const ep0=$('#edPin');if(ep0&&!$('#edTidy')){const t=h('button','ib');t.id='edTidy';t.type='button';t.title='AI로 글 정리 (줄바꿈·문단)';t.setAttribute('aria-label','AI로 글 정리');t.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M4 12h6M4 17h10"/><path d="M18.5 9l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg>';ep0.parentNode.insertBefore(t,ep0);t.addEventListener('click',()=>{const n=cur();if(n)aiTidy(n);});}}
   const ep=$('#edPin');if(ep&&!$('#edAi')){const b=h('button','ib');b.id='edAi';b.type='button';b.title='AI 도우미';b.setAttribute('aria-label','AI 도우미');b.innerHTML=AI_SPARK;ep.parentNode.insertBefore(b,$('#edDone'));b.addEventListener('click',()=>aiToggle(true));}
 }
  aiInit();
