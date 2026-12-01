@@ -853,6 +853,14 @@ dialog.bpk::backdrop{background:rgba(0,0,0,.45)}
 .pisum .sb{flex:none;height:26px;padding:0 10px;border-radius:13px;font-size:12px;font-weight:600;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .pisum .sb[disabled]{opacity:.5}
 .bdarea.grid{columns:2;column-gap:10px}
+.bdarea.grp,.bdarea.grid.grp{columns:auto}
+.bdgi{margin:0}.bdarea.grid .bdgi{columns:2;column-gap:10px}
+@media(min-width:560px){.bdarea.grid .bdgi{columns:3}}
+.bdg{margin:0 0 14px}
+.bdgh{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;margin:0 0 8px;border-radius:10px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--fg);text-align:left;position:sticky;top:0;z-index:2;backdrop-filter:blur(6px)}
+.bdgh .gn{flex:1;min-width:0;font-weight:700;font-size:15px;overflow-wrap:anywhere}.bdgh small{color:var(--fg2);font-size:12.5px}
+.bdgh .gc svg{width:22px;height:22px;display:block;fill:none;stroke:var(--fg2);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.bdg.off{margin-bottom:6px}.bdg.off .bdgh{margin-bottom:0}
 @media(min-width:560px){.bdarea.grid{columns:3}}
 .pi{display:block;width:100%;break-inside:avoid;margin:0 0 10px;padding:10px 11px 8px;border-radius:3px 3px 14px 3px;text-align:left;background:var(--nc,var(--bg));border:1px solid color-mix(in srgb,var(--fg) 16%,transparent);box-shadow:0 2px 6px rgba(0,0,0,.2);position:relative;color:var(--fg);transition:transform .08s}
 .pi:active{transform:scale(.985)}
@@ -1097,7 +1105,7 @@ dialog#dlgPi[open]{display:flex;flex-direction:column;animation:askin .14s ease-
 
 <script>
 (()=>{'use strict';
-const VER='2.19';
+const VER='2.20';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const now=()=>Date.now();
@@ -2139,14 +2147,20 @@ function mcRender(box,dir){
 /* ---------- 게시판 메모: 메모 한 장 안에 포스트잇 카드를 여러 장 붙여 두는 메모 ---------- */
 /* n.type='board', n.pins=[{id,t(제목),b(내용),k(색),pn(위에 고정),c(만든 때),u(고친 때),x(삭제)}] */
 const BCOL=[['yellow','노랑'],['orange','주황'],['red','빨강'],['green','초록'],['teal','청록'],['sky','하늘'],['','기본']];
-const BD={q:'',nid:'',pid:'',ord:[],paint:null,sort:(['abc','mod','cr'].includes(LS.get('nm-bsort'))?LS.get('nm-bsort'):'abc'),view:LS.get('nm-bview')==='read'?'read':'grid'};
+const BD={q:'',nid:'',pid:'',ord:[],paint:null,sort:(()=>{if(LS.get('nm-bgrp1')!=='1'){LS.set('nm-bgrp1','1');LS.set('nm-bsort','grp');}const v=LS.get('nm-bsort');return ['grp','abc','mod','cr'].includes(v)?v:'grp';})(),fold:new Set(),view:LS.get('nm-bview')==='read'?'read':'grid'};
 const bAct=n=>(n.pins||[]).filter(p=>!p.x);
 const bTitle=p=>(p.t||'').trim()||((p.b||'').split('\n').find(l=>l.trim())||'').trim().slice(0,30)||'(제목 없음)';
 const bPin=(n,id)=>(n.pins||[]).find(p=>p.id===id&&!p.x);
+const bGrp=p=>bKey(bTitle(p)).g||'';
 function bList(n){
   let a=bAct(n);const k=BD.q.trim().toLowerCase();
   if(k)a=a.filter(p=>((p.t||'')+'\n'+(p.b||'')).toLowerCase().includes(k));
   const c=BD.sort==='abc'?(x,y)=>bTitle(x).localeCompare(bTitle(y),'ko',{numeric:true}):BD.sort==='mod'?(x,y)=>bAt(y)-bAt(x):(x,y)=>(x.c||0)-(y.c||0);
+  if(BD.sort==='grp'){   /* 목장별: 목장 순서는 카드가 들어온 순서, 목장 안은 가나다순. 목장 표기 없는 카드는 맨 뒤 */
+    const ord=[];bAct(n).forEach(p=>{const g=bGrp(p);if(!ord.includes(g))ord.push(g);});
+    const gi=g=>g===''?9999:ord.indexOf(g);
+    return a.sort((x,y)=>(gi(bGrp(x))-gi(bGrp(y)))||bTitle(x).localeCompare(bTitle(y),'ko',{numeric:true}));
+  }
   return a.sort((x,y)=>((y.pn?1:0)-(x.pn?1:0))||c(x,y));
 }
 function bTouch(n,p,e){p.u=stamp(n);if(e)p.e=now();n.tm=n.tx=now();save();}
@@ -2357,7 +2371,7 @@ function bOpen(n,fresh){
   const body=$('#edBody');body.replaceChildren();BD.q='';BD.selOn=false;BD.sel=new Set();
   const wrap=h('div','bd'),bar=h('div','bdbar');
   const q=h('input','bdq');q.type='search';q.placeholder='카드 찾기 (제목·내용)';q.setAttribute('aria-label','카드 검색');
-  const sel=h('select','bds');sel.setAttribute('aria-label','정렬');for(const [v,t] of [['abc','가나다순'],['mod','최근 수정순'],['cr','만든 순']]){const o=h('option',null,t);o.value=v;sel.appendChild(o);}sel.value=BD.sort;
+  const sel=h('select','bds');sel.setAttribute('aria-label','정렬');for(const [v,t] of [['grp','목장별'],['abc','가나다순'],['mod','최근 수정순'],['cr','만든 순']]){const o=h('option',null,t);o.value=v;sel.appendChild(o);}sel.value=BD.sort;
   const vb=h('button','ib bdv');vb.type='button';bar.append(q,sel,vb);
   const cr=h('div','bdcrow'),cnt=h('span','bdct'),ai=h('button','bdai'),im=h('button','bdai bdim');ai.type='button';im.type='button';im.innerHTML=ico('down')+'<span>가져오기</span>';im.title='마을 기도제목 파일(.html)을 가정별 카드로 가져오기';const sb=h('button','bdai bdim'),sa=h('button','bdai bdim'),mv=h('button','bdai'),sx=h('button','bdai bdim');for(const x of [sb,sa,mv,sx])x.type='button';sb.innerHTML=ico('check')+'<span>선택</span>';sb.title='카드를 골라 다른 게시판으로 옮기기·나누기';sa.textContent='전체';mv.textContent='옮기기';sx.textContent='취소';cr.append(cnt,sb,sa,mv,sx,im,ai);const area=h('div','bdarea');
   const add=h('button','bdadd');add.type='button';add.innerHTML=ico('plus')+'<span>새 카드</span>';
@@ -2369,9 +2383,22 @@ function bOpen(n,fresh){
     const so=!!BD.selOn;if(so){const ids=new Set(ls.map(p=>p.id));for(const i of [...BD.sel])if(!bAct(m).some(p=>p.id===i))BD.sel.delete(i);cnt.textContent=BD.sel.size+'장 선택';}
     sb.hidden=so||!all;im.hidden=so;ai.hidden=ai.hidden||so;sa.hidden=mv.hidden=sx.hidden=!so;mv.disabled=!BD.sel.size;
     vb.innerHTML=ico(BD.view==='read'?'vgrid':'vlist');vb.title=BD.view==='read'?'카드로 보기':'펼쳐서 읽기';vb.setAttribute('aria-label',vb.title);
-    area.className='bdarea '+BD.view;area.replaceChildren();
+    const gm=BD.sort==='grp';area.className='bdarea '+BD.view+(gm?' grp':'');area.replaceChildren();
     if(!ls.length){const e=h('div','bdnone');e.innerHTML=all?'<b>찾는 카드가 없습니다</b>다른 글자로 찾아 보세요.':'<b>아직 붙인 카드가 없습니다</b>오른쪽 아래 「새 카드」를 눌러<br>가정마다·주제마다 카드 한 장씩 만들어 보세요.';area.appendChild(e);return;}
-    for(const p of ls){const el=BD.view==='read'?bReadEl(p):bPiEl(p);if(so&&BD.sel.has(p.id))el.classList.add('sel');area.appendChild(el);}
+    const mk1=p=>{const el=BD.view==='read'?bReadEl(p):bPiEl(p);if(gm&&bGrp(p)&&(p.t||'').includes('|')){const sh=p.t.slice(p.t.lastIndexOf('|')+1).trim(),tt=el.querySelector('.pt,h3');if(sh&&tt)tt.textContent=(p.pn?'📌 ':'')+sh;}if(so&&BD.sel.has(p.id))el.classList.add('sel');return el;};
+    if(!gm){for(const p of ls)area.appendChild(mk1(p));return;}
+    const gs=[];for(const p of ls){const g=bGrp(p);let o=gs.find(x=>x.g===g);if(!o){o={g,a:[]};gs.push(o);}o.a.push(p);}
+    const single=gs.length<2&&!gs.some(x=>x.g);
+    if(single){const w=h('div','bdgi');for(const p of ls)w.appendChild(mk1(p));area.appendChild(w);return;}
+    const flat=[];
+    for(const o of gs){
+      const hd=h('button','bdgh'),nm=o.g||'목장 표기 없음',cl=BD.fold.has(nm)&&!BD.q.trim();hd.type='button';hd.dataset.g=nm;
+      hd.appendChild(h('span','gn',nm));hd.appendChild(h('small',null,o.a.length+'장'));
+      const ch=h('span','gc');ch.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(cl?'M6 9l6 6 6-6':'M6 15l6-6 6 6')+'"/></svg>';hd.appendChild(ch);
+      const sec=h('section','bdg'+(cl?' off':''));sec.appendChild(hd);
+      if(!cl){const w=h('div','bdgi');for(const p of o.a)w.appendChild(mk1(p));sec.appendChild(w);}
+      area.appendChild(sec);
+    }
   };
   BD.paint=paint;
   q.addEventListener('input',()=>{BD.q=q.value;paint();});
@@ -2379,7 +2406,13 @@ function bOpen(n,fresh){
   im.addEventListener('click',()=>{const m=cur();if(m)bImport(m.id);});
   ai.addEventListener('click',()=>{const m=cur();if(m)bSummarize(m.id,bNeed(m));});
   vb.addEventListener('click',()=>{BD.view=BD.view==='read'?'grid':'read';LS.set('nm-bview',BD.view);paint();});
-  area.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;if(BD.selOn){const i=b.dataset.id;BD.sel.has(i)?BD.sel.delete(i):BD.sel.add(i);paint();return;}bCard(n.id,b.dataset.id);});
+  area.addEventListener('click',e=>{
+    const gh=e.target.closest('[data-g]');
+    if(gh){const nm=gh.dataset.g;
+      if(BD.selOn){const m=cur();if(!m)return;const ids=bList(m).filter(p=>(bGrp(p)||'목장 표기 없음')===nm).map(p=>p.id),all=ids.every(i=>BD.sel.has(i));ids.forEach(i=>all?BD.sel.delete(i):BD.sel.add(i));}
+      else BD.fold.has(nm)?BD.fold.delete(nm):BD.fold.add(nm);
+      paint();return;}
+    const b=e.target.closest('[data-id]');if(!b)return;if(BD.selOn){const i=b.dataset.id;BD.sel.has(i)?BD.sel.delete(i):BD.sel.add(i);paint();return;}bCard(n.id,b.dataset.id);});
   sb.addEventListener('click',()=>{BD.selOn=true;BD.sel=new Set();paint();});
   sx.addEventListener('click',()=>{BD.selOn=false;BD.sel=new Set();paint();});
   sa.addEventListener('click',()=>{const all=BD.ord.length&&BD.ord.every(i=>BD.sel.has(i));BD.sel=new Set(all?[]:BD.ord);paint();});
