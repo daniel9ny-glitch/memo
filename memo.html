@@ -1154,7 +1154,7 @@ dialog#dlgPi[open]{display:flex;flex-direction:column;animation:askin .14s ease-
 
 <script>
 (()=>{'use strict';
-const VER='2.39';
+const VER='2.40';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const now=()=>Date.now();
@@ -4488,7 +4488,7 @@ function aiGuide(){
   return d;
 }
 function aiRender(){
-  const box=$('#aiLog');if(!box)return;box.replaceChildren();
+  const box=$('#aiLog');if(!box)return;const had=box.childElementCount>0,keep=box.scrollTop;let focusEl=null;box.replaceChildren();
   if(dwKey()&&AI.h.some(m=>m.nokey))AI.h=AI.h.filter(m=>!m.nokey);
   const empty=!AI.h.length&&!AI.busy;
   if(empty)box.appendChild(aiGuide());
@@ -4501,11 +4501,19 @@ function aiRender(){
     const mt=h('div','meta');if(!u&&!m.err&&m.m)mt.append(m.m);
     if(m.ts)mt.appendChild(h('span',null,aiTm(m.ts)));
     const mb=h('button','aimore','⋯');mb.type='button';mb.title='이 말풍선 메뉴';mb.setAttribute('aria-label','말풍선 메뉴');mb.addEventListener('click',e=>{e.stopPropagation();aiCmOpen(m,e,mb);});mt.appendChild(mb);
-    a.appendChild(mt);aiBind(a,m);box.appendChild(a);
+    a.appendChild(mt);aiBind(a,m);box.appendChild(a);if(u&&m===AI.focus)focusEl=a;
   }
   if(AI.ask){const k=h('div','aid-ask');const p=h('p',null,AI.ask.text);p.style.whiteSpace='pre-wrap';k.appendChild(p);const row=h('div','row');const no=h('button',null,'취소'),ok=h('button','ok',AI.ask.ok);no.type=ok.type='button';const fin=v=>{const r=AI.ask.res;AI.ask=null;aiRender();r(v);};no.addEventListener('click',()=>fin(false));ok.addEventListener('click',()=>fin(true));row.append(no,ok);k.appendChild(row);box.appendChild(k);}
   else if(AI.busy)box.appendChild(h('div','w',AI.st||'생각하는 중'));
-  box.scrollTop=empty?0:box.scrollHeight;
+  /* 스크롤: 답이 도착하면 내 질문을 채팅창 가운데에 두고 답은 그 아래에서 읽으며 내려간다. 기다리는 동안·확인창·처음 열 때만 맨 아래, 그 밖의 다시 그리기는 읽던 위치 유지 */
+  if(empty)box.scrollTop=0;
+  else if(AI.focus&&!AI.busy){
+    if(focusEl){const H=box.clientHeight,fr=focusEl.getBoundingClientRect(),br=box.getBoundingClientRect(),y=box.scrollTop+(fr.top-br.top),tall=fr.height>H-16;
+      box.scrollTop=Math.max(0,tall?y-8:y-(H-fr.height)/2);}
+    AI.focus=null;}
+  else if(AI.busy||AI.ask||!had||AI.snap)box.scrollTop=box.scrollHeight;
+  else box.scrollTop=keep;
+  AI.snap=false;
   const sb=$('#aiSend');if(sb){sb.classList.toggle('stop',AI.busy);sb.innerHTML=AI.busy?'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';sb.title=AI.busy?'멈추기':'보내기';}
 }
 function aiChipsUi(){const bx=$('#aiChips');if(!bx)return;bx.replaceChildren();for(const c of aiChips()){const b=h('button','aichip',c[0]);b.type='button';b.addEventListener('click',()=>aiAsk(c[1]));bx.appendChild(b);}
@@ -4536,9 +4544,9 @@ function aiCmOpen(m,ev,anchor){
     let x=(cx||r.left+r.width/2)-r.left,y=(cy||r.top+r.height/2)-r.top;const w=el.offsetWidth,hh=el.offsetHeight;
     x=aiClamp(x-(anchor&&ev&&ev.type==='click'?w:0),8,Math.max(8,r.width-w-8));y=aiClamp(y,8,Math.max(8,r.height-hh-8));el.style.left=x+'px';el.style.top=y+'px';}
   AICM.el=el;
-  const out=e=>{if(!el.contains(e.target))aiCmClose();},esc=e=>{if(e.key==='Escape'){e.stopPropagation();aiCmClose();}},lg=$('#aiLog'),sc2=()=>aiCmClose();
+  const out=e=>{if(!el.contains(e.target))aiCmClose();},esc=e=>{if(e.key==='Escape'){e.stopPropagation();aiCmClose();}},lg=$('#aiLog'),sc2=()=>{if(AICM.el===el)aiCmClose();};
   setTimeout(()=>{document.addEventListener('pointerdown',out,true);},0);document.addEventListener('keydown',esc,true);if(lg)setTimeout(()=>{if(AICM.el===el)lg.addEventListener('scroll',sc2,{once:true});},350);
-  AICM.off=()=>{document.removeEventListener('pointerdown',out,true);document.removeEventListener('keydown',esc,true);};
+  AICM.off=()=>{document.removeEventListener('pointerdown',out,true);document.removeEventListener('keydown',esc,true);if(lg)lg.removeEventListener('scroll',sc2);};
 }
 function aiBind(el,m){   /* 터치 길게 누르기 · 마우스 오른쪽 클릭 */
   let t=0,sx=0,sy=0,fired=false;const cancel=()=>{clearTimeout(t);t=0;};
@@ -4665,7 +4673,7 @@ async function aiAsk(q){
     AI.h.push({r:'a',t:text,m:log.length?'사용한 기능: '+Array.from(new Set(log)).join(' · '):'',ref:Array.from(refs).slice(0,8)});aiSave();
   }catch(e){
     if(e&&e.message==='cancel')AI.h.push({r:'a',t:'멈췄습니다.',err:1});else{console.error('[AI]',e);AI.h.push({r:'a',t:'AI 응답을 받지 못했습니다. 인터넷을 확인하고 다시 시도해 주세요.',err:1});}
-  }finally{aiStopAsk();AI.busy=false;aiRender();}
+  }finally{aiStopAsk();AI.busy=false;if(umsg&&AI.h.includes(umsg))AI.focus=umsg;aiRender();}
 }
 function aiClear(){if(AI.busy||!AI.h.length)return;ask('대화를 모두 지울까요?','AI 도우미 대화 기록이 지워집니다.','지우기',true).then(ok=>{if(!ok)return;AI.h=[];AI.attMem.clear();aiSave();aiRender();});}
 const AIK2={dock:'nm-ai-dock',wid:'nm-ai-wid',hgt:'nm-ai-hgt'};
@@ -4696,7 +4704,7 @@ function aiConfirm(q,sub,okText){
 function aiStopAsk(){if(AI.ask){const r=AI.ask.res;AI.ask=null;r(false);}}
 function aiToggle(on){
   const d=$('#aiDock');if(!d)return;AI.open=on==null?!AI.open:!!on;
-  if(AI.open){aiLoad();aiChipsUi();aiRender();}else{aiStopAsk();aiCmClose();const m=$('#aiMenu');if(m)m.hidden=true;}
+  if(AI.open){aiLoad();aiChipsUi();AI.snap=true;aiRender();setTimeout(()=>{const b=$('#aiLog');if(b&&AI.open&&!AI.busy&&!AI.focus)b.scrollTop=b.scrollHeight;},60);}else{aiStopAsk();aiCmClose();const m=$('#aiMenu');if(m)m.hidden=true;}
   aiLayout();
 }
 /* ---- 플로팅 버튼: 끌어서 이동, 일정 시간 뒤 흐려짐 ---- */
