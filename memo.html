@@ -918,6 +918,30 @@ dialog#dlgPi[open]{display:flex;flex-direction:column;animation:askin .14s ease-
 .aiq{display:flex;gap:8px;align-items:flex-end}
 .aiq textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:18px;padding:9px 14px;font:inherit;font-size:15px;background:transparent;color:inherit;max-height:120px;min-height:40px;box-sizing:border-box}
 #aiSend{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--accent,#3b6cf0);color:var(--accent-fg,#fff);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}#aiSend.stop{background:var(--danger,#d04646);color:var(--bg,#fff)}
+/* AI 도우미 v2.38: 말풍선·메뉴·첨부 (이 앱의 색 변수만 사용) */
+.ailog{gap:8px}
+.ailog .u{background:color-mix(in srgb,var(--accent) 13%,var(--bg));color:var(--fg);border-radius:16px 16px 4px 16px}
+.ailog .a{background:color-mix(in srgb,var(--fg) 7%,transparent);border-radius:16px 16px 16px 4px}
+.ailog .u .meta{margin-top:4px;font-size:11px;color:var(--fg2);display:flex;gap:6px;align-items:center;justify-content:flex-end}
+.ailog .a .meta{color:var(--fg2);opacity:1;gap:6px}
+.ailog .meta .aimore{border:0;background:none;color:var(--fg2);text-decoration:none!important;font-size:16px;line-height:1;padding:0 4px;margin:-2px -4px -2px 0;cursor:pointer;border-radius:8px}
+.ailog .meta .aimore:hover{background:var(--hover)}
+.ailog .aidt{align-self:center;margin:6px 0 2px;font-size:11.5px;color:var(--fg2)}
+.ailog .aiatt{display:flex;flex-direction:column;gap:2px;margin-top:6px;font-size:12px;color:var(--fg2)}
+.ailog .aiatt span{overflow-wrap:anywhere}
+@media(pointer:coarse){.ailog .u,.ailog .a{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
+.aicm{position:absolute;z-index:230;min-width:176px;padding:4px 0;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden}
+.aicm.mid{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:230;min-width:220px}
+.aicm button{border:0;background:none;color:inherit;text-align:left;padding:12px 16px;font:inherit;font-size:14px;cursor:pointer}
+.aicm button:hover,.aicm button:active{background:var(--hover)}.aicm button.dng{color:var(--danger)}
+.aicm hr{border:0;border-top:1px solid var(--line);margin:2px 0}
+.aicmsc{position:fixed;inset:0;z-index:225;background:rgba(0,0,0,.28)}
+.aitray{display:flex;flex-wrap:wrap;gap:6px;padding:0 2px 8px}.aitray[hidden]{display:none}
+.aichp{display:inline-flex;align-items:center;gap:6px;max-width:100%;border:1px solid var(--line);border-radius:14px;padding:3px 4px 3px 10px;font-size:12.5px;color:var(--fg)}
+.aichp span{min-width:0;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aichp button{flex:none;width:22px;height:22px;border:0;border-radius:50%;background:none;color:var(--fg2);font-size:13px;line-height:1;cursor:pointer;padding:0}.aichp button:hover{background:var(--hover)}
+#aiPlus{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--fg);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}#aiPlus:hover{background:var(--hover)}
+#aiDock.drop{outline:2px dashed var(--accent);outline-offset:-6px}
 #edTidy{display:inline-flex;align-items:center;justify-content:center}#edTidy[hidden]{display:none}#edTidy svg{width:22px;height:22px}
 #edAi{display:inline-flex;align-items:center;justify-content:center}#edAi svg{width:22px;height:22px}
 </style>
@@ -1130,7 +1154,7 @@ dialog#dlgPi[open]{display:flex;flex-direction:column;animation:askin .14s ease-
 
 <script>
 (()=>{'use strict';
-const VER='2.37';
+const VER='2.39';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const now=()=>Date.now();
@@ -4321,8 +4345,8 @@ function init(){
   setTimeout(rtAll,800);setInterval(()=>{if(!document.hidden)rtAll();},3600000);
   if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{}));}
 /* ================= AI 도우미 (Gemini) — 늘성경과 같은 방식: 도구 호출로 앱의 메모를 읽고 정리·추가한다 ================= */
-const AIK={hist:'nm-ai-hist',fab:'nm-ai-fab',fade:'nm-ai-fade',ok:'nm-ai-ok'};
-const AI={open:false,busy:false,h:[],st:'',cancel:false,loaded:false};
+const AIK={hist:'nm-ai-hist',fab:'nm-ai-fab',fade:'nm-ai-fade',ok:'nm-ai-ok',att:'nm-ai-attok'};
+const AI={open:false,busy:false,h:[],st:'',cancel:false,loaded:false,att:[]};
 const AI_SPARK='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
 const aiMask=t=>String(t==null?'':t).replace(/\d(?:[\d\- ]*\d)?/g,m=>m.replace(/\D/g,'').length>=9?'[숫자 가림]':m);   /* 계좌·전화번호 등 9자리 이상 숫자는 보내지 않는다 */
 const aiPool=()=>S.notes.filter(n=>!n.trash);
@@ -4366,6 +4390,7 @@ const AI_SYS='당신은 "늘메모" 앱(목사님이 쓰는 체크리스트·텍
  '- 메모를 언급할 때는 ⟦메모id|메모제목⟧ 형식으로 쓰세요(앱에서 눌러 열 수 있게 됩니다).\n'+
  '- 메모를 만들거나 항목을 추가·체크하는 일은 사용자가 분명히 요청했을 때만 하세요(실행 전에 사용자 확인을 받습니다). 삭제·휴지통 이동·덮어쓰기는 할 수 없다고 솔직히 말하세요.\n'+
  '- 계좌·전화번호 같은 긴 숫자는 보안 때문에 [숫자 가림]으로 보입니다. 그 값을 추측하지 말고 앱에서 직접 확인하라고 안내하세요.\n'+
+ '- 같은 대화 안의 이전 질문·답변을 기억하고 이어서 답하세요. "그거", "아까 말한 것", "두 번째", "그럼"처럼 앞 내용을 가리키는 말은 이전 대화의 맥락으로 풀어서 이해하고, 앞에서 이미 다룬 내용을 처음부터 다시 설명하지 마세요. 이전 대화에 없는 새 사실(메모 내용 등)이 필요할 때만 도구로 다시 확인하세요. 앞서 첨부한 파일의 내용이 더는 없다고 표시돼 있으면 짐작하지 말고 다시 첨부해 달라고 하세요.\n'+
  '- 불필요한 인사말은 생략하고 간결하게, 목록은 "- "로 쓰세요.';
 function aiCtx(){
   const o=['[현재 시각] '+new Date().toLocaleString('ko-KR',{dateStyle:'full',timeStyle:'short'})];
@@ -4434,8 +4459,9 @@ function aiChips(){
   if(ED.id)return [['이 메모 요약','지금 열려 있는 메모를 요약해 주세요.'],['할 일 우선순위','지금 메모에서 먼저 처리할 일을 순서대로 정리해 주세요.'],['문장 다듬기','지금 메모의 문장을 읽기 좋게 다듬은 안을 보여 주세요(저장은 하지 마세요).']];
   return [['다가오는 일정','앞으로 7일 안에 일정을 날짜순으로 정리해 주세요.'],['미완료 할 일 점검','고정된 체크리스트의 미완료 항목을 점검해서 먼저 할 일을 추천해 주세요.'],['메모 찾기','최근에 수정한 메모 5개를 알려 주세요.'],['뭘 할 수 있어?','이 AI 도우미로 늘메모에서 어떤 일들을 할 수 있는지 알려 주세요.']];
 }
-function aiLoad(){if(AI.loaded)return;AI.loaded=true;try{const a=JSON.parse(LS.get(AIK.hist)||'[]');AI.h=Array.isArray(a)?a.filter(m=>m&&(m.r==='u'||m.r==='a')&&typeof m.t==='string'):[];}catch(e){AI.h=[];}}
-function aiSave(){try{LS.set(AIK.hist,JSON.stringify(AI.h.filter(m=>!m.err).slice(-40)));}catch(e){}}
+function aiLoad(){if(AI.loaded)return;AI.loaded=true;try{const a=JSON.parse(LS.get(AIK.hist)||'[]');AI.h=Array.isArray(a)?a.filter(m=>m&&(m.r==='u'||m.r==='a')&&typeof m.t==='string'):[];AI.h.forEach(m=>{if(m.ts==null)m.ts=0;});}catch(e){AI.h=[];}}   /* 예전 기록은 시각 없음(0) */
+const aiStamp=()=>AI.h.forEach(m=>{if(m.ts==null)m.ts=Date.now();});
+function aiSave(){aiStamp();try{LS.set(AIK.hist,JSON.stringify(AI.h.filter(m=>!m.err).slice(-40)));}catch(e){}}
 function aiGuide(){
   const ed=!!(ED.id&&noteById(ED.id));
   const G=ed?[
@@ -4457,6 +4483,7 @@ function aiGuide(){
     for(const c of g[1]){const b=h('button','aichip',c[0]);b.type='button';b.addEventListener('click',()=>{if(c[2]){aiAsk(c[1]);return;}const i=$('#aiIn');if(i){i.value=c[1];i.focus();try{i.setSelectionRange(i.value.length,i.value.length);}catch(e){}}});r.appendChild(b);}
     w.appendChild(r);d.appendChild(w);}
   d.appendChild(h('div','rec',ed?'추천: 메모를 쓰다 막히면 ‘문장 다듬기’, 길어지면 ‘이 메모 요약’을 써 보세요.':'추천: 하루를 시작할 때 ‘이번 주 일정’ → ‘미완료 항목 점검’ 순서로 물어보세요.'));
+  d.appendChild(h('div','rec','📎 입력창 옆 ＋ 버튼(또는 붙여넣기·끌어놓기)으로 PDF·워드·한글(hwpx)·텍스트·사진을 붙이면, 앱의 메모와 대조·종합해 달라고 할 수 있어요. 파일 내용은 그 질문 한 번에만 보냅니다.'));
   d.appendChild(h('small','ft','삭제·덮어쓰기는 하지 못하고, 메모를 만들거나 바꿀 때는 항상 먼저 확인을 물어봅니다. 메모를 읽을 때만 내용이 Gemini로 전송됩니다.'));
   return d;
 }
@@ -4465,11 +4492,16 @@ function aiRender(){
   if(dwKey()&&AI.h.some(m=>m.nokey))AI.h=AI.h.filter(m=>!m.nokey);
   const empty=!AI.h.length&&!AI.busy;
   if(empty)box.appendChild(aiGuide());
+  aiStamp();let lastDay='';
   for(const m of AI.h){
-    if(m.r==='u'){box.appendChild(h('div','u',m.t));continue;}
-    const a=h('div','a'+(m.err?' err':''));a.innerHTML=aiFmt(m.t);
-    if(!m.err){const mt=h('div','meta');if(m.m)mt.append(m.m);const cp=h('button',null,'복사');cp.type='button';cp.addEventListener('click',()=>{try{navigator.clipboard.writeText(m.t).then(()=>{cp.textContent='복사됨';setTimeout(()=>cp.textContent='복사',1200);});}catch(e){}});mt.appendChild(cp);a.appendChild(mt);}
-    box.appendChild(a);
+    if(m.ts){const dk=new Date(m.ts).toDateString();if(dk!==lastDay){lastDay=dk;box.appendChild(h('div','aidt',aiDayLabel(m.ts)));}}
+    const u=m.r==='u',a=h('div',u?'u':'a'+(m.err?' err':''));
+    if(u){a.appendChild(h('span','tx',m.t));if(m.att&&m.att.length){const w=h('div','aiatt');m.att.forEach(x=>w.appendChild(h('span',null,'📎 '+x.n)));a.appendChild(w);}}
+    else a.innerHTML=aiFmt(m.t);
+    const mt=h('div','meta');if(!u&&!m.err&&m.m)mt.append(m.m);
+    if(m.ts)mt.appendChild(h('span',null,aiTm(m.ts)));
+    const mb=h('button','aimore','⋯');mb.type='button';mb.title='이 말풍선 메뉴';mb.setAttribute('aria-label','말풍선 메뉴');mb.addEventListener('click',e=>{e.stopPropagation();aiCmOpen(m,e,mb);});mt.appendChild(mb);
+    a.appendChild(mt);aiBind(a,m);box.appendChild(a);
   }
   if(AI.ask){const k=h('div','aid-ask');const p=h('p',null,AI.ask.text);p.style.whiteSpace='pre-wrap';k.appendChild(p);const row=h('div','row');const no=h('button',null,'취소'),ok=h('button','ok',AI.ask.ok);no.type=ok.type='button';const fin=v=>{const r=AI.ask.res;AI.ask=null;aiRender();r(v);};no.addEventListener('click',()=>fin(false));ok.addEventListener('click',()=>fin(true));row.append(no,ok);k.appendChild(row);box.appendChild(k);}
   else if(AI.busy)box.appendChild(h('div','w',AI.st||'생각하는 중'));
@@ -4478,19 +4510,141 @@ function aiRender(){
 }
 function aiChipsUi(){const bx=$('#aiChips');if(!bx)return;bx.replaceChildren();for(const c of aiChips()){const b=h('button','aichip',c[0]);b.type='button';b.addEventListener('click',()=>aiAsk(c[1]));bx.appendChild(b);}
   const cx=$('#aiCtx');if(cx){const n=ED.id?noteById(ED.id):null;cx.textContent=n?'· '+titleOf(n).slice(0,16):'';}}
+/* ---- 시각·날짜 구분 ---- */
+const aiTm=ts=>new Date(ts).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'});
+function aiDayLabel(ts){const d=new Date(ts),t=new Date();if(d.toDateString()===t.toDateString())return '오늘';const y=new Date(t);y.setDate(t.getDate()-1);if(d.toDateString()===y.toDateString())return '어제';
+  return d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+'일월화수목금토'[d.getDay()]+')';}
+/* ---- 말풍선 메뉴: 복사 / 공유 / 내보내기(TXT) / 삭제 ---- */
+function aiPlain(t){return String(t||'').replace(/⟦[^|⟧]*\|([^⟧]*)⟧/g,'$1').replace(/\[([^\]]+)\]\(([^)]+)\)/g,'$1 ($2)').replace(/\*\*([^*]+)\*\*/g,'$1').replace(/`{1,3}/g,'').replace(/^\s*#{1,6}\s*/gm,'').replace(/^(\s*)[*•]\s+/gm,'$1- ').replace(/\n{3,}/g,'\n\n').trim();}
+const AICM={el:null,sc:null,off:null};
+function aiCmClose(){if(AICM.el){AICM.el.remove();AICM.el=null;}if(AICM.sc){AICM.sc.remove();AICM.sc=null;}if(AICM.off){AICM.off();AICM.off=null;}}
+async function aiCopy(t){try{await navigator.clipboard.writeText(t);}catch(e){const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';document.body.appendChild(x);x.select();try{document.execCommand('copy');}catch(z){}x.remove();}toast('복사했습니다');}
+function aiMsgTxt(m){return aiPlain(m.t)+(m.att&&m.att.length?'\n(첨부: '+m.att.map(x=>x.n).join(', ')+')':'');}
+async function aiShare(m){const t=aiMsgTxt(m);if(navigator.share){try{await navigator.share({text:t});}catch(e){}return;}await aiCopy(t);toast('이 기기는 공유를 지원하지 않아 복사했습니다');}
+function aiExport(m){const d=new Date(m.ts||Date.now()),z=n=>String(n).padStart(2,'0'),stamp=d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes());
+  const body='['+(m.r==='u'?'질문':'답변')+'] '+d.toLocaleString('ko-KR')+'\n\n'+aiMsgTxt(m)+'\n';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));a.download='늘메모-AI-'+stamp+'.txt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);toast('TXT로 내보냈습니다');}
+async function aiDel(m){if(AI.busy)return;if(!await aiConfirm('이 말풍선을 삭제할까요?','삭제하면 되돌릴 수 없습니다.','삭제'))return;const lg=$('#aiLog'),st=lg?lg.scrollTop:0,i=AI.h.indexOf(m);if(i<0)return;AI.h.splice(i,1);aiSave();aiRender();if(lg)lg.scrollTop=st;}
+function aiCmOpen(m,ev,anchor){
+  aiCmClose();const dock=$('#aiDock');if(!dock)return;const phone=innerWidth<=700;
+  const el=h('div','aicm'+(phone?' mid':''));el.setAttribute('role','menu');
+  const it=(txt,fn,cls)=>{const b=h('button',cls||'',txt);b.type='button';b.addEventListener('click',()=>{aiCmClose();fn();});el.appendChild(b);};
+  it('복사',()=>aiCopy(aiMsgTxt(m)));it('공유',()=>aiShare(m));it('내보내기 (TXT)',()=>aiExport(m));el.appendChild(h('hr'));it('삭제',()=>aiDel(m),'dng');
+  if(phone){const sc=h('div','aicmsc');document.body.append(sc,el);AICM.sc=sc;}
+  else{dock.appendChild(el);const r=dock.getBoundingClientRect();let cx=ev&&ev.clientX,cy=ev&&ev.clientY;
+    if(anchor&&(cx==null||ev.type==='click')){const ar=anchor.getBoundingClientRect();cx=ar.right;cy=ar.bottom;}
+    let x=(cx||r.left+r.width/2)-r.left,y=(cy||r.top+r.height/2)-r.top;const w=el.offsetWidth,hh=el.offsetHeight;
+    x=aiClamp(x-(anchor&&ev&&ev.type==='click'?w:0),8,Math.max(8,r.width-w-8));y=aiClamp(y,8,Math.max(8,r.height-hh-8));el.style.left=x+'px';el.style.top=y+'px';}
+  AICM.el=el;
+  const out=e=>{if(!el.contains(e.target))aiCmClose();},esc=e=>{if(e.key==='Escape'){e.stopPropagation();aiCmClose();}},lg=$('#aiLog'),sc2=()=>aiCmClose();
+  setTimeout(()=>{document.addEventListener('pointerdown',out,true);},0);document.addEventListener('keydown',esc,true);if(lg)setTimeout(()=>{if(AICM.el===el)lg.addEventListener('scroll',sc2,{once:true});},350);
+  AICM.off=()=>{document.removeEventListener('pointerdown',out,true);document.removeEventListener('keydown',esc,true);};
+}
+function aiBind(el,m){   /* 터치 길게 누르기 · 마우스 오른쪽 클릭 */
+  let t=0,sx=0,sy=0,fired=false;const cancel=()=>{clearTimeout(t);t=0;};
+  el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||e.target.closest('button'))return;sx=e.clientX;sy=e.clientY;fired=false;cancel();
+    t=setTimeout(()=>{t=0;fired=true;try{navigator.vibrate&&navigator.vibrate(20);}catch(x){}aiCmOpen(m,{clientX:sx,clientY:sy,type:'press'});},520);});
+  el.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-sx,e.clientY-sy)>8)cancel();});
+  ['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,cancel));
+  el.addEventListener('contextmenu',e=>{e.preventDefault();cancel();if(fired){fired=false;return;}fired=true;aiCmOpen(m,e);});
+}
+/* ---- 첨부: PDF · 워드 · 한글(hwpx) · 텍스트 · 사진 (새 라이브러리 없이) ---- */
+const AI_ATT_MAX=5,AI_ATT_BYTES=10*1024*1024,AI_ATT_TOTAL=14*1024*1024,AI_ATT_CHARS=60000;
+const aiB64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);};
+async function aiZip(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);let e=-1;
+  for(let i=u8.length-22;i>=Math.max(0,u8.length-66000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break;}
+  if(e<0)throw new Error('zip');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const ent={};
+  for(let k=0;k<n;k++){if(dv.getUint32(p,true)!==0x02014b50)break;
+    const meth=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+    ent[new TextDecoder().decode(u8.subarray(p+46,p+46+nl))]={meth,csz,off};p+=46+nl+el+cl;}
+  const get=async name=>{const f=ent[name];if(!f)return null;const ln=dv.getUint16(f.off+26,true),le=dv.getUint16(f.off+28,true),st=f.off+30+ln+le,raw=u8.subarray(st,st+f.csz);
+    if(f.meth===0)return new TextDecoder().decode(raw);
+    if(f.meth!==8)throw new Error('zip');if(typeof DecompressionStream==='undefined')throw new Error('ds');
+    return await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();};
+  return {names:Object.keys(ent),get};
+}
+const aiXmlTxt=x=>x.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,(m,c)=>String.fromCharCode(+c)).replace(/&amp;/g,'&');
+async function aiDocx(buf){const z=await aiZip(buf),x=await z.get('word/document.xml');if(!x)throw new Error('zip');
+  return aiXmlTxt(x.replace(/<w:tab\/>/g,'\t').replace(/<w:br[^>]*\/>/g,'\n').replace(/<\/w:p>/g,'\n')).replace(/\n{3,}/g,'\n\n').trim();}
+async function aiHwpx(buf){const z=await aiZip(buf),ns=z.names.filter(n=>/^Contents\/section\d+\.xml$/i.test(n)).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));if(!ns.length)throw new Error('zip');
+  let o='';for(const n of ns){const x=await z.get(n);o+=aiXmlTxt((x||'').replace(/<hp:tab[^>]*\/>/g,'\t').replace(/<hp:lineBreak\s*\/>/g,'\n').replace(/<\/hp:p>/g,'\n'))+'\n';}return o.replace(/\n{3,}/g,'\n\n').trim();}
+async function aiImgB64(file){const bm=await createImageBitmap(file),sc=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*sc));c.height=Math.max(1,Math.round(bm.height*sc));
+  c.getContext('2d').drawImage(bm,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));return aiB64(await b.arrayBuffer());}
+async function aiMakeAtt(f){
+  const nm=f.name||'파일',lo=nm.toLowerCase(),ty=f.type||'';
+  if(/\.hwp$/i.test(lo))throw new Error('hwp는 읽지 못합니다. 한글에서 hwpx나 PDF로 저장해 붙여 주세요');
+  if(/\.doc$/i.test(lo))throw new Error('.doc(구형 워드)는 읽지 못합니다. docx나 PDF로 저장해 붙여 주세요');
+  if(ty==='application/pdf'||/\.pdf$/.test(lo)){if(f.size>AI_ATT_BYTES)throw new Error('PDF는 10MB 이하만 붙일 수 있습니다');return {name:nm,kind:'pdf',mime:'application/pdf',data:aiB64(await f.arrayBuffer()),size:f.size};}
+  if(ty.startsWith('image/')){const d=await aiImgB64(f);return {name:nm,kind:'img',mime:'image/jpeg',data:d,size:Math.round(d.length*.75)};}
+  if(/\.docx$/.test(lo)){const t=await aiDocx(await f.arrayBuffer());if(!t)throw new Error('워드 파일에서 글을 찾지 못했습니다');return {name:nm,kind:'text',text:t.slice(0,AI_ATT_CHARS),size:t.length};}
+  if(/\.hwpx$/.test(lo)){const t=await aiHwpx(await f.arrayBuffer());if(!t)throw new Error('한글 파일에서 글을 찾지 못했습니다');return {name:nm,kind:'text',text:t.slice(0,AI_ATT_CHARS),size:t.length};}
+  if(ty.startsWith('text/')||/\.(txt|md|csv|json)$/.test(lo)){const t=await f.text();return {name:nm,kind:'text',text:t.slice(0,AI_ATT_CHARS),size:t.length};}
+  throw new Error('지원하지 않는 형식입니다 (PDF·docx·hwpx·txt·사진)');
+}
+async function aiAddFiles(files){
+  const list=Array.from(files||[]).filter(Boolean);if(!list.length)return;let imgN=0;
+  for(const f of list){
+    if(AI.att.length>=AI_ATT_MAX){toast('파일은 '+AI_ATT_MAX+'개까지 붙일 수 있습니다','err');break;}
+    try{
+      const f2=(f.name&&f.name!=='image.png')?f:new File([f],'사진 '+(++imgN)+'.'+((f.type||'image/png').split('/')[1]||'png'),{type:f.type});
+      const a=await aiMakeAtt(f2);a.id=Math.random().toString(36).slice(2);
+      if(AI.att.reduce((x,y)=>x+(y.size||0),0)+(a.size||0)>AI_ATT_TOTAL){toast('붙인 파일이 너무 큽니다 (합계 14MB 이하)','err');continue;}
+      AI.att.push(a);aiTrayRender();
+    }catch(e){toast((e&&e.message==='ds'?'이 브라우저는 워드·한글 파일을 읽지 못합니다':e&&e.message==='zip'?'파일을 읽지 못했습니다. 손상되었거나 지원하지 않는 형식입니다':(e&&e.message)||'파일을 읽지 못했습니다'),'err');}
+  }
+}
+function aiTrayRender(){
+  const t=$('#aiTray');if(!t)return;t.replaceChildren();t.hidden=!AI.att.length;
+  for(const a of AI.att){const c=h('span','aichp');c.appendChild(h('span',null,(a.kind==='img'?'🖼 ':a.kind==='pdf'?'📄 ':'📎 ')+a.name));
+    const x=h('button',null,'✕');x.type='button';x.title='빼기';x.setAttribute('aria-label',a.name+' 빼기');x.addEventListener('click',()=>{AI.att=AI.att.filter(z=>z!==a);aiTrayRender();});c.appendChild(x);t.appendChild(c);}
+}
+/* ---- 같은 대화 안에서 앞의 문맥을 기억: 최근 대화를 길이 한도(약 3만 6천 자) 안에서 최대한 많이 다시 보낸다 ---- */
+AI.attMem=new Map();   /* 이번 접속 동안만 기억하는 첨부 내용(저장하지 않음) */
+const AI_CTX_CHARS=36000,AI_ATTX_CHARS=12000,AI_ATTX_TOTAL=30000;
+function aiHistText(m){
+  let t=String(m.t||'').slice(0,4000);
+  if(m.r==='a'&&m.ref&&m.ref.length)t+='\n[이 답을 만들 때 읽은 메모: '+m.ref.join(', ')+']';
+  if(m.r==='u'&&m.att&&m.att.length&&!AI.attMem.has(m))t+='\n[앞서 첨부한 파일(내용은 더 이상 없음): '+m.att.map(x=>x.n).join(', ')+']';
+  return t;
+}
+function aiBuildTurns(turns){
+  const src=AI.h.filter(m=>!m.err),pick=[];let used=0,dropped=0;
+  for(let i=src.length-1;i>=0;i--){const t=aiHistText(src[i]);if(used+t.length>AI_CTX_CHARS&&pick.length>=2){dropped=i+1;break;}used+=t.length;pick.unshift({m:src[i],t});}
+  let lastBin=null;for(const x of pick)if(x.m.r==='u'&&AI.attMem.has(x.m)&&AI.attMem.get(x.m).some(a=>a.kind!=='text'))lastBin=x.m;   /* PDF·사진은 가장 최근 첨부만 다시 보낸다 */
+  let tot=0;
+  for(const {m,t} of pick){
+    const role=m.r==='u'?'user':'model',parts=[{text:t}];
+    if(role==='user'&&AI.attMem.has(m)){for(const a of AI.attMem.get(m)){
+      if(a.kind==='text'){const x=aiMask(a.text).slice(0,AI_ATTX_CHARS);if(tot+x.length<=AI_ATTX_TOTAL){tot+=x.length;parts.push({text:'[앞서 첨부한 파일: '+a.name+']\n'+x});}}
+      else if(m===lastBin)parts.push({text:'[앞서 첨부한 파일: '+a.name+']'},{inlineData:{mimeType:a.mime,data:a.data}});}}
+    const l=turns[turns.length-1];if(l&&l.role===role)l.parts.push(...parts);else turns.push({role,parts});
+  }
+  return dropped;
+}
+const aiAttNote=at=>'[첨부 안내] 사용자가 파일 '+at.length+'개를 첨부했습니다: '+at.map(a=>a.name).join(', ')+'. 답할 때 출처를 "첨부(파일명)"와 "앱 메모(⟦id|제목⟧)"로 구분해서 쓰세요. 앱의 메모와 대조·종합해 달라고 하면 도구(search_notes·get_note·list_notes)로 앱 메모를 읽어 비교하고, 앱에 비교할 해당 자료가 없으면 그렇게 말한 뒤 첨부끼리만 비교·종합하세요. 첨부에 없는 내용은 추측하지 마세요.';
 async function aiAsk(q){
-  q=(q||'').trim();if(!q||AI.busy)return;aiLoad();
+  q=(q||'').trim();if((!q&&!AI.att.length)||AI.busy)return;aiLoad();
   if(!dwKey()){AI.h.push({r:'a',t:'Gemini API 키가 필요합니다. 오른쪽 위 ⋯ 메뉴 → “API 키 · 설정”에서 키를 넣어 주세요.',err:1,nokey:1});aiRender();return;}
   AI.h=AI.h.filter(m=>!m.nokey);
   if(LS.get(AIK.ok)!=='1'){
     if(!await aiConfirm('AI 도우미를 쓸까요?','질문에 필요한 메모 내용이 Google Gemini로 전송됩니다(무료 등급은 구글이 서비스 개선에 사용할 수 있음). 9자리 이상 숫자(계좌·전화번호 등)는 가려서 보내고, 메모를 읽거나 바꿀 때마다 「사용한 기능」이 표시됩니다.','동의'))return;
     LS.set(AIK.ok,'1');
   }
-  const turns=[];for(const m of AI.h.filter(m=>!m.err).slice(-12)){const role=m.r==='u'?'user':'model',t=m.t.slice(0,3000),l=turns[turns.length-1];if(l&&l.role===role)l.parts[0].text+='\n'+t;else turns.push({role,parts:[{text:t}]});}
+  const atts=AI.att.slice();
+  if(atts.length&&LS.get(AIK.att)!=='1'){
+    if(!await aiConfirm('첨부 파일을 보낼까요?','파일 내용이 Google Gemini로 전송됩니다. 글 파일은 9자리 이상 숫자를 가려서 보내지만, PDF·사진 속 숫자는 가릴 수 없습니다. 주민번호·계좌 같은 개인정보가 든 파일은 붙이지 마세요.','보내기'))return;
+    LS.set(AIK.att,'1');
+  }
+  if(!q)q='첨부한 파일의 내용을 요약해 주세요.';
+  const turns=[],ctxN=aiBuildTurns(turns);
   while(turns.length&&turns[0].role!=='user')turns.shift();
-  AI.h.push({r:'u',t:q});AI.busy=true;AI.cancel=false;AI.st='생각하는 중';aiRender();const log=[];
+  const umsg={r:'u',t:q,ts:Date.now(),att:atts.map(a=>({n:a.name,k:a.kind}))};AI.h.push(umsg);if(atts.length)AI.attMem.set(umsg,atts);AI.att=[];aiTrayRender();AI.busy=true;AI.cancel=false;AI.st='생각하는 중';aiRender();const log=[],refs=new Set();
   try{
-    const contents=[...turns,{role:'user',parts:[{text:aiCtx()+'\n\n[질문]\n'+q}]}];let text='';
+    const up=[{text:aiCtx()+(ctxN?'\n[대화 맥락] 이 대화의 앞부분 메시지 '+ctxN+'개는 길이 때문에 생략되었습니다.':'')+(atts.length?'\n\n'+aiAttNote(atts):'')+'\n\n[질문]\n'+q}];
+    for(const a of atts){if(a.kind==='text')up.push({text:'[첨부 파일: '+a.name+']\n'+aiMask(a.text)});else up.push({text:'[첨부 파일: '+a.name+']'},{inlineData:{mimeType:a.mime,data:a.data}});}
+    const contents=[...turns,{role:'user',parts:up}];let text='';
     for(let r=0;r<8;r++){
       const body={systemInstruction:{parts:[{text:AI_SYS}]},contents,generationConfig:{temperature:.4}};if(r<7)body.tools=AI_TOOLS;
       const res=await gGen(dwKey(),body,true);if(AI.cancel)throw new Error('cancel');
@@ -4502,17 +4656,18 @@ async function aiAsk(q){
         AI.st=({search_notes:'메모를 찾는 중',list_notes:'메모 목록을 보는 중',get_note:'메모를 읽는 중',get_schedule:'일정을 모으는 중'})[nm]||'앱에서 작업하는 중';aiRender();
         let out;try{out=await aiRun(nm,a);}catch(e){out='도구 오류: '+(e&&e.message?e.message:e);}
         if(AI.cancel)throw new Error('cancel');
+        if(a.note&&/^(get_note|open_note|add_item|set_item_done)$/.test(nm)){const f=aiFind(a.note);if(f.n)refs.add('⟦'+f.n.id+'|'+aiMask(titleOf(f.n))+'⟧');}
         log.push(({search_notes:'메모 검색',list_notes:'메모 목록',get_note:'메모 읽기',get_schedule:'일정 모으기',add_item:'항목 추가',create_note:'메모 만들기',set_item_done:'항목 체크',open_note:'메모 열기',show_view:'탭 이동',set_theme:'테마 변경'})[nm]||nm);
         back.push({functionResponse:{name:nm,response:{result:out}}});}
       contents.push({role:'user',parts:back});AI.st='생각하는 중';aiRender();
     }
     if(!text){AI.h.push({r:'a',t:'답을 만들지 못했습니다. 질문을 바꾸거나 더 구체적으로 다시 해 보세요.',err:1});return;}
-    AI.h.push({r:'a',t:text,m:log.length?'사용한 기능: '+Array.from(new Set(log)).join(' · '):''});aiSave();
+    AI.h.push({r:'a',t:text,m:log.length?'사용한 기능: '+Array.from(new Set(log)).join(' · '):'',ref:Array.from(refs).slice(0,8)});aiSave();
   }catch(e){
     if(e&&e.message==='cancel')AI.h.push({r:'a',t:'멈췄습니다.',err:1});else{console.error('[AI]',e);AI.h.push({r:'a',t:'AI 응답을 받지 못했습니다. 인터넷을 확인하고 다시 시도해 주세요.',err:1});}
   }finally{aiStopAsk();AI.busy=false;aiRender();}
 }
-function aiClear(){if(AI.busy||!AI.h.length)return;ask('대화를 모두 지울까요?','AI 도우미 대화 기록이 지워집니다.','지우기',true).then(ok=>{if(!ok)return;AI.h=[];aiSave();aiRender();});}
+function aiClear(){if(AI.busy||!AI.h.length)return;ask('대화를 모두 지울까요?','AI 도우미 대화 기록이 지워집니다.','지우기',true).then(ok=>{if(!ok)return;AI.h=[];AI.attMem.clear();aiSave();aiRender();});}
 const AIK2={dock:'nm-ai-dock',wid:'nm-ai-wid',hgt:'nm-ai-hgt'};
 const aiClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const AINV=window.__AINV={l:0,r:0,b:0};let aiDisp=false;
@@ -4541,7 +4696,7 @@ function aiConfirm(q,sub,okText){
 function aiStopAsk(){if(AI.ask){const r=AI.ask.res;AI.ask=null;r(false);}}
 function aiToggle(on){
   const d=$('#aiDock');if(!d)return;AI.open=on==null?!AI.open:!!on;
-  if(AI.open){aiLoad();aiChipsUi();aiRender();}else{aiStopAsk();const m=$('#aiMenu');if(m)m.hidden=true;}
+  if(AI.open){aiLoad();aiChipsUi();aiRender();}else{aiStopAsk();aiCmClose();const m=$('#aiMenu');if(m)m.hidden=true;}
   aiLayout();
 }
 /* ---- 플로팅 버튼: 끌어서 이동, 일정 시간 뒤 흐려짐 ---- */
@@ -4557,7 +4712,7 @@ function aiInit(){
   const sc=h('div',null);sc.id='edScrim';sc.hidden=true;document.body.appendChild(sc);
   const ed=$('#ed');if(ed){const sync=()=>{sc.hidden=!ed.open;};new MutationObserver(sync).observe(ed,{attributes:true,attributeFilter:['open']});sync();}
   const d=document.createElement('aside');d.id='aiDock';d.hidden=true;d.setAttribute('aria-label','AI 도우미');
-  d.innerHTML='<div class="aid-grip" aria-hidden="true"></div><header class="aihd"><b>AI 도우미<small id="aiCtx"></small></b><span class="aid-pos"><button type="button" class="aiib" data-pos="left" title="왼쪽 사이드바">'+AI_IC.left+'</button><button type="button" class="aiib" data-pos="bottom" title="아래쪽">'+AI_IC.bottom+'</button><button type="button" class="aiib" data-pos="right" title="오른쪽 사이드바">'+AI_IC.right+'</button></span><button type="button" class="aiib" id="aiMore" title="메뉴" aria-label="메뉴">'+AI_IC.more+'</button><button type="button" class="aiib" id="aiX" title="닫기" aria-label="닫기">'+AI_IC.close+'</button><div class="aimenu" id="aiMenu" hidden><button type="button" data-m="key">API 키 · 설정</button><button type="button" data-m="clear">대화 지우기</button><hr><button type="button" data-m="auto">창 위치 자동(폰=아래, 태블릿·PC=오른쪽)</button><button type="button" data-m="size">창 크기 처음대로</button><button type="button" data-m="fade">버튼 흐려짐: <span id="aiFadeV"></span></button></div></header><div class="ailog" id="aiLog"></div><div class="aibar"><div class="aichips" id="aiChips"></div><div class="aiq"><textarea id="aiIn" rows="1" placeholder="무엇이든 물어보세요" enterkeyhint="send"></textarea><button type="button" id="aiSend" aria-label="보내기"></button></div></div>';
+  d.innerHTML='<div class="aid-grip" aria-hidden="true"></div><header class="aihd"><b>AI 도우미<small id="aiCtx"></small></b><span class="aid-pos"><button type="button" class="aiib" data-pos="left" title="왼쪽 사이드바">'+AI_IC.left+'</button><button type="button" class="aiib" data-pos="bottom" title="아래쪽">'+AI_IC.bottom+'</button><button type="button" class="aiib" data-pos="right" title="오른쪽 사이드바">'+AI_IC.right+'</button></span><button type="button" class="aiib" id="aiMore" title="메뉴" aria-label="메뉴">'+AI_IC.more+'</button><button type="button" class="aiib" id="aiX" title="닫기" aria-label="닫기">'+AI_IC.close+'</button><div class="aimenu" id="aiMenu" hidden><button type="button" data-m="key">API 키 · 설정</button><button type="button" data-m="clear">대화 지우기</button><hr><button type="button" data-m="auto">창 위치 자동(폰=아래, 태블릿·PC=오른쪽)</button><button type="button" data-m="size">창 크기 처음대로</button><button type="button" data-m="fade">버튼 흐려짐: <span id="aiFadeV"></span></button></div></header><div class="ailog" id="aiLog"></div><div class="aibar"><div class="aichips" id="aiChips"></div><div class="aitray" id="aiTray" hidden></div><div class="aiq"><button type="button" id="aiPlus" aria-label="파일 첨부" title="파일 첨부 (PDF·워드·한글·텍스트·사진)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" id="aiFile" hidden multiple accept=".pdf,.docx,.hwpx,.txt,.md,.csv,image/*"><textarea id="aiIn" rows="1" placeholder="무엇이든 물어보세요" enterkeyhint="send"></textarea><button type="button" id="aiSend" aria-label="보내기"></button></div></div>';
   document.body.appendChild(d);
   /* 끌기 */
   let sx=0,sy=0,ox=0,oy=0,drag=false,pid=null,wasIdle=false;
@@ -4591,6 +4746,14 @@ function aiInit(){
   const ge=()=>{gd=false;grip.classList.remove('drag');};grip.addEventListener('pointerup',ge);grip.addEventListener('pointercancel',ge);
   const inp=$('#aiIn'),send=()=>{const v=inp.value;if(AI.busy)return;inp.value='';inp.style.height='';aiAsk(v);};
   $('#aiSend').addEventListener('click',()=>{if(AI.busy){AI.cancel=true;aiStopAsk();return;}send();});
+  $('#aiPlus').addEventListener('click',()=>$('#aiFile').click());
+  $('#aiFile').addEventListener('change',e=>{const fs=Array.from(e.target.files||[]);e.target.value='';aiAddFiles(fs);});
+  inp.addEventListener('paste',e=>{const cd=e.clipboardData;if(!cd)return;const fs=Array.from(cd.files||[]);if(fs.length&&!cd.getData('text/plain')){e.preventDefault();aiAddFiles(fs);}});
+  {let dc=0;const has=e=>e.dataTransfer&&Array.from(e.dataTransfer.types||[]).includes('Files');
+   d.addEventListener('dragenter',e=>{if(!has(e))return;e.preventDefault();dc++;d.classList.add('drop');});
+   d.addEventListener('dragover',e=>{if(has(e))e.preventDefault();});
+   d.addEventListener('dragleave',e=>{if(!has(e))return;if(--dc<=0){dc=0;d.classList.remove('drop');}});
+   d.addEventListener('drop',e=>{if(!has(e))return;e.preventDefault();dc=0;d.classList.remove('drop');aiAddFiles(e.dataTransfer.files);});}
   inp.addEventListener('input',()=>{inp.style.height='auto';inp.style.height=Math.min(120,inp.scrollHeight)+'px';});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();send();}});
   $('#aiLog').addEventListener('click',e=>{const b=e.target.closest('.ainl');if(!b)return;const n=noteById(b.dataset.id);if(!n){toast('메모를 찾지 못했습니다','err');return;}openEd(n.id);});   /* 창은 그대로 둔 채 메모를 연다 */
