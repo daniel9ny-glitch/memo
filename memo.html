@@ -847,6 +847,26 @@ dialog#ed{position:fixed;inset:0 var(--dk-r,0px) var(--dk-b,0px) var(--dk-l,0px)
 .bdai[hidden]{display:none}.bdai:not(.bdim)[disabled]{opacity:.5}
 dialog.bpk{width:min(340px,calc(100vw - 40px));border:0;border-radius:20px;background:var(--bg);color:var(--fg);box-shadow:0 12px 40px rgba(0,0,0,.45);padding:16px}
 dialog.bpk::backdrop{background:rgba(0,0,0,.45)}
+dialog.bpu{width:min(520px,calc(100vw - 24px));max-height:88vh;border:0;border-radius:20px;background:var(--bg);color:var(--fg);box-shadow:0 12px 40px rgba(0,0,0,.45);padding:16px;overflow:hidden}
+dialog.bpu[open]{display:flex;flex-direction:column}
+dialog.bpu::backdrop{background:rgba(0,0,0,.45)}
+.bpu h4{margin:0 0 4px;font-size:16px}.bpu .bpsub{margin:0 0 8px;font-size:12.5px;color:var(--fg2);line-height:1.45}
+.bpu .bpbd{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:7px}
+.bpu .bpr{border-radius:12px;background:color-mix(in srgb,var(--fg) 7%,transparent);padding:9px 10px}
+.bpu .bpr.off{opacity:.5}
+.bpu .bprt{display:flex;gap:8px;align-items:flex-start}
+.bpu .bprt input[type=checkbox]{margin-top:3px;flex:none}
+.bpu .bprt b{font-size:14px;line-height:1.35;word-break:break-all}
+.bpu .bprt small{display:block;font-size:12px;color:var(--fg2);margin-top:1px}
+.bpu .bpbg{display:inline-block;font-size:11px;padding:1px 6px;border-radius:8px;margin-right:5px;background:color-mix(in srgb,var(--fg) 14%,transparent);font-weight:600}
+.bpu .bpbg.n{background:color-mix(in srgb,#2e9d5b 28%,transparent)}.bpu .bpbg.u{background:color-mix(in srgb,#3b82f6 28%,transparent)}.bpu .bpbg.w{background:color-mix(in srgb,#e8a317 34%,transparent)}
+.bpu select{margin-top:6px;width:100%;font-size:13px;padding:6px 8px;border-radius:8px;background:var(--bg);color:var(--fg);border:1px solid color-mix(in srgb,var(--fg) 22%,transparent)}
+.bpu details{margin-top:6px}.bpu summary{font-size:12.5px;color:var(--fg2);cursor:pointer}
+.bpu pre{margin:4px 0 0;white-space:pre-wrap;word-break:break-word;font:inherit;font-size:13px;line-height:1.5;max-height:26vh;overflow:auto}
+.bpu .bpnt{font-size:12.5px;line-height:1.45;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,#e8a317 16%,transparent)}
+.bpu .bpft{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+.bpu .bpft button{padding:9px 16px;border-radius:12px;font-size:14px;background:color-mix(in srgb,var(--fg) 10%,transparent);color:var(--fg)}
+.bpu .bpft button.ok{background:var(--ac,#3b82f6);color:#fff;font-weight:600}
 .bpk h4{margin:0 0 4px;font-size:16px}.bpk p{margin:0 0 10px;font-size:13px;color:var(--fg2);line-height:1.45}
 .bpk .bl{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow:auto}
 .bpk .br{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:11px 12px;border-radius:12px;background:color-mix(in srgb,var(--fg) 8%,transparent);font-size:14px;color:var(--fg)}
@@ -1154,7 +1174,7 @@ dialog#dlgPi[open]{display:flex;flex-direction:column;animation:askin .14s ease-
 
 <script>
 (()=>{'use strict';
-const VER='2.40';
+const VER='2.43';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const now=()=>Date.now();
@@ -2423,6 +2443,111 @@ async function bImport(nid){
     toast('가져왔습니다: 추가 '+plan.add.length+' · 갱신 '+plan.upd.length+'장');
   };
   inp.click();
+}
+/* ---------- AI 도우미로 붙여넣은 기도제목 → 기도게시판 카드 (새 카드 만들기 / 기존 카드에 이어 붙이기) ---------- */
+/* 빠짐없이 하기 위한 장치: ① 원문을 번호 붙은 문단으로 쪼갠 뒤 AI는 "어느 카드에 속하는지(번호)"만 정한다 → 본문은 코드가 원문 그대로 옮기므로 AI가 줄이거나 고칠 수 없다
+   ② 번호 배정표 검사: 아무 데도 안 들어간 문단은 한 번 더 묻고, 그래도 남으면 「미분류」 카드로 보존 ③ 반영 전 미리보기(카드별 선택·제외한 문장 확인)
+   ④ 같은 사람 카드가 있으면 기존 내용은 그대로 두고 아래에 날짜를 붙여 이어 쓴다, 비슷한 이름(오탈자 가능)은 사용자가 고르게 한다 ⑤ 되돌리기 */
+const bpV=s=>String(s||'').replace(/\s+/g,'').replace(/마을$/,'');
+const bpG=s=>String(s||'').replace(/\s+/g,'').replace(/목장$/,'');
+function bpKey(p){const k=bKey(p.t,p.b);if(!k.g&&k.v&&/목장$/.test(k.v))return {v:'',g:k.v,n:k.n};return k;}   /* 마을 없이 「목장 | 이름」으로만 쓴 카드는 앞부분이 목장 */
+function bpLev(a,b){const m=a.length,n=b.length;if(!m||!n)return Math.max(m,n);let pr=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const cu=[i];for(let j=1;j<=n;j++)cu[j]=Math.min(pr[j]+1,cu[j-1]+1,pr[j-1]+(a[i-1]===b[j-1]?0:1));pr=cu;}return pr[n];}
+function bpSeg(text){   /* 원문 → 번호 붙일 문단 목록 (빈 줄 기준, 너무 길면 줄·문장 단위로 더 쪼갬) */
+  const units=[],push=t=>{
+    if(t.length>700){const ss=t.match(/[^.!?。\n]+(?:[.!?。]+["')\]]*|$)/g)||[t];
+      if(ss.join('').replace(/\s/g,'')===t.replace(/\s/g,'')){let cur='';ss.forEach(x=>{if((cur+x).length>500&&cur.trim()){units.push(cur.trim());cur=x;}else cur+=x;});if(cur.trim())units.push(cur.trim());return;}}
+    units.push(t);};
+  let buf=[];const flush=()=>{if(!buf.length)return;const j=buf.join('\n').trim();if(buf.length>1&&j.length>400)buf.forEach(l=>{if(l.trim())push(l.trim());});else if(j)push(j);buf=[];};
+  String(text||'').replace(/\r/g,'').split('\n').forEach(l=>{if(!l.trim())flush();else buf.push(l.replace(/\s+$/,''));});flush();
+  return units;
+}
+function bpTitle(c){const v=c.village.trim(),g=c.group.trim();return (v?v+'/':'')+(g?g+' | ':'')+(v&&!g?'| ':'')+c.name.trim();}
+function bpPlan(board,asg){   /* 카드마다: 기존 카드에 이어 붙일지, 새로 만들지, 비슷한 이름이라 확인이 필요한지 */
+  const act=bAct(board),rows=[];
+  asg.cards.forEach(c=>{
+    const nn=bKeyName(c.name),nv=bpV(c.village),ng=bpG(c.group),row={c,opts:[],sel:'',state:'new',on:true,dup:0,fresh:c.units.slice()};
+    const kk=act.map(p=>({p,k:bpKey(p)}));
+    /* 목장과 이름이 같은 카드가 딱 한 장이면 마을 표기가 달라도 같은 사람 → 묻지 않고 바로 이어 붙임 (여러 장이면 마을까지 같은 카드, 그래도 여럿이면 묻는다) */
+    let ex=ng?kk.filter(x=>x.k.n&&x.k.n===nn&&bpG(x.k.g)===ng):[];
+    if(ex.length>1){const e2=ex.filter(x=>nv&&bpV(x.k.v)===nv);ex=e2;}
+    if(ex.length===1){row.state='upd';row.opts=[ex[0].p];row.sel=ex[0].p.id;row.auto=true;rows.push(row);return;}
+    let hit=kk.filter(x=>x.k.n&&x.k.n===nn&&(!x.k.g||!ng||bpG(x.k.g)===ng)&&(!x.k.v||!nv||bpV(x.k.v)===nv));
+    if(hit.length>1){const ex=hit.filter(x=>bpG(x.k.g)===ng&&bpV(x.k.v)===nv);hit=ex.length===1?ex:hit;}
+    if(hit.length===1){row.state='upd';row.opts=[hit[0].p];row.sel=hit[0].p.id;}
+    else if(hit.length>1){row.state='amb';row.opts=hit.map(x=>x.p);row.sel='';}
+    else{const sim=kk.filter(x=>x.k.n&&nn.length>=3&&x.k.n.length>=3&&x.k.n!==nn&&bpLev(x.k.n,nn)<=1&&(!x.k.g||!ng||bpG(x.k.g)===ng)&&(!x.k.v||!nv||bpV(x.k.v)===nv));
+      if(sim.length){row.state='sim';row.opts=sim.map(x=>x.p);row.sel='';}}
+    if(row.state==='new'||row.state==='sim')row.auto=true;   /* 같은 목장·이름 카드가 없으면 묻지 않고 새 카드 (이름이 한 글자 다른 카드는 결과 안내에 알려 준다) */
+    rows.push(row);});
+  return rows;
+}
+const bpMD=()=>{const d=new Date();return (d.getMonth()+1)+'/'+(d.getDate());};
+const bpHas=(body,t)=>{const k=bBodyKey(t);if(!k)return false;return k.length>=10?bBodyKey(body).includes(k):String(body||'').split('\n').some(l=>bBodyKey(l)===k);};   /* 짧은 문장은 한 줄이 통째로 같을 때만 같은 것으로 본다 */
+function bpFresh(row,p){   /* 이미 카드에 들어 있는 문단은 빼고 새 문단만 */
+  return row.c.units.filter(t=>!p||!bpHas(p.b,t));
+}
+function bpView(board,rows,asg,nAuto){
+  return new Promise(res=>{
+    const d=document.createElement('dialog');d.className='bpu';let fin=false;
+    const close=v=>{if(fin)return;fin=true;try{d.close();}catch(e){}d.remove();res(v);};
+    const nUpd=()=>rows.filter(r=>r.on&&r.sel).length,nNew=()=>rows.filter(r=>r.on&&!r.sel).length;
+    d.appendChild(h('h4',null,'기도제목 반영 미리보기'));
+    const sub=h('p','bpsub');d.appendChild(sub);
+    const bd=h('div','bpbd');d.appendChild(bd);
+    const ftr=h('div','bpft'),cb=h('button',null,'취소'),ok=h('button','ok','반영');cb.type=ok.type='button';ftr.append(cb,ok);
+    const upd=()=>{sub.textContent=(nAuto?'자동 반영 카드 '+nAuto+'장은 묻지 않고 바로 반영합니다.\n':'')+'「'+titleOf(board)+'」 · 새 카드 '+nNew()+'장 · 기존 카드에 이어 붙이기 '+nUpd()+'장 · 원문 문단 '+(asg.cards.reduce((a,c)=>a+c.ids.length,0)+asg.skip.length+asg.orphan.length)+'개 중 카드에 담긴 것 '+asg.cards.reduce((a,c)=>a+c.ids.length,0)+'개';ok.disabled=!(nUpd()||nNew()||(asg.orphan.length&&d._orp&&d._orp.checked));};
+    rows.forEach(r=>{
+      const w=h('div','bpr'),top=h('div','bprt'),cbx=h('input');cbx.type='checkbox';cbx.checked=true;
+      const tt=h('div'),b=h('b'),bg=h('span','bpbg');
+      const paint=()=>{const p=r.sel?r.opts.find(x=>x.id===r.sel):null;r.fresh=bpFresh(r,p);
+        const none=!r.fresh.length;bg.className='bpbg '+(none?'':p?'u':r.state==='new'?'n':'w');bg.textContent=none?'이미 있음':p?'이어 붙임':r.state==='new'?'새 카드':'확인 필요';
+        b.replaceChildren(bg,document.createTextNode(p?bTitle(p):bpTitle(r.c)));
+        const dup=r.c.units.length-r.fresh.length;
+        sm.textContent='문단 '+r.c.units.length+'개'+(dup?' · 이미 카드에 있는 '+dup+'개는 제외':'')+(r.c.topic?' · '+r.c.topic:'');
+        pre.textContent=r.fresh.length?r.fresh.join('\n'):'(새로 붙일 내용이 없습니다 — 모두 이미 카드에 있습니다)';
+        w.classList.toggle('off',!r.on);};
+      const sm=h('small'),pre=h('pre');tt.append(b,sm);top.append(cbx,tt);w.appendChild(top);
+      cbx.onchange=()=>{r.on=cbx.checked;paint();upd();};
+      if(r.opts.length){const se=h('select');
+        if(r.state==='upd'){const o=h('option',null,'기존 카드에 이어 붙이기: '+bTitle(r.opts[0]));o.value=r.opts[0].id;se.appendChild(o);const n2=h('option',null,'새 카드로 따로 만들기');n2.value='';se.appendChild(n2);}
+        else{const n2=h('option',null,r.state==='sim'?'새 카드로 만들기 (다른 사람)':'새 카드로 만들기');n2.value='';se.appendChild(n2);
+          r.opts.forEach(p=>{const o=h('option',null,(r.state==='sim'?'같은 사람이면 이 카드에 이어 붙이기: ':'이 카드에 이어 붙이기: ')+bTitle(p));o.value=p.id;se.appendChild(o);});}
+        se.value=r.sel;se.onchange=()=>{r.sel=se.value;paint();upd();};w.appendChild(se);
+        if(r.state==='sim'||r.state==='amb')w.appendChild(h('small',null,r.state==='sim'?'⚠ 이름이 한 글자 다른 카드가 있습니다. 같은 사람인지 확인해 주세요.':'⚠ 같은 이름의 카드가 여러 장입니다. 이어 붙일 카드를 골라 주세요.'));}
+      const dt=h('details'),su=h('summary',null,'붙일 내용 보기');dt.append(su,pre);w.appendChild(dt);
+      r.fresh=bpFresh(r,r.sel?r.opts.find(x=>x.id===r.sel):null);if(!r.fresh.length){r.on=false;cbx.checked=false;}
+      paint();bd.appendChild(w);});
+    if(asg.skip.length){const dt=h('details'),su=h('summary',null,'카드에 넣지 않은 문장 '+asg.skip.length+'개 (지시문·제목줄 등) 확인'),pre=h('pre',null,asg.skip.map(x=>x.t).join('\n'));dt.append(su,pre);bd.appendChild(dt);}
+    if(asg.orphan.length){const nt=h('div','bpnt'),l=h('label'),c=h('input');c.type='checkbox';c.checked=true;d._orp=c;c.onchange=upd;
+      l.append(c,document.createTextNode(' 어느 카드인지 알 수 없는 문단 '+asg.orphan.length+'개를 「미분류 | 확인 필요」 카드로 저장 (버리지 않고 보존)'));nt.appendChild(l);
+      const dt=h('details'),su=h('summary',null,'문단 보기'),pre=h('pre',null,asg.orphan.map(x=>x.t).join('\n'));dt.append(su,pre);nt.appendChild(dt);bd.appendChild(nt);}
+    d.appendChild(ftr);
+    cb.onclick=()=>close(null);ok.onclick=()=>close({orphan:!!(d._orp&&d._orp.checked)});
+    d.addEventListener('cancel',e=>{e.preventDefault();close(null);});
+    document.body.appendChild(d);d.showModal();upd();
+  });
+}
+function bpApply(board,rows,asg,withOrphan){
+  const snap={added:[],chg:[]},cols=BCOL.map(c=>c[0]).filter(Boolean).slice(0,6),md=bpMD();board.pins=board.pins||[];
+  let nNew=0,nUpd=0,nSame=0;
+  const colorFor=title=>{const g=bGrp({t:title,b:''});const same=bAct(board).find(p=>g&&bGrp(p)===g&&p.k);if(same)return same.k;const gs=[...new Set(bAct(board).map(bGrp).filter(Boolean))];return cols[(g?gs.indexOf(g)<0?gs.length:gs.indexOf(g):0)%cols.length];};
+  rows.forEach(r=>{if(!r.on)return;
+    const p=r.sel?bPin(board,r.sel):null,fresh=bpFresh(r,p);if(!fresh.length){nSame++;return;}
+    const head=r.c.topic&&!p?'':'' ;
+    if(p){const prev=p.b||'',stampLine='— '+md+' 추가 —'+(r.c.topic?' '+r.c.topic:'');
+      snap.chg.push({id:p.id,b:prev,e:p.e,u:p.u});
+      p.b=(prev.replace(/\s+$/,'')?prev.replace(/\s+$/,'')+'\n\n':'')+stampLine+'\n'+fresh.join('\n');bTouch(board,p,true);nUpd++;}
+    else{const t=bpTitle(r.c),np={id:uid(),t,b:(r.c.topic?'— '+md+' · '+r.c.topic+' —\n':'')+fresh.join('\n'),k:colorFor(t),pn:0,c:now(),u:0};board.pins.push(np);bTouch(board,np,true);snap.added.push(np.id);nNew++;}});
+  let nOrp=0;
+  if(withOrphan&&asg.orphan.length){const np={id:uid(),t:'미분류 | 확인 필요',b:'— '+md+' —\n'+asg.orphan.map(x=>x.t).join('\n'),k:'',pn:0,c:now(),u:0};board.pins.push(np);bTouch(board,np,true);snap.added.push(np.id);nOrp=asg.orphan.length;}
+  save();if(BD.paint)BD.paint();render();
+  const nid=board.id;
+  bUndoToast('기도제목 반영: 새 카드 '+nNew+' · 이어 붙임 '+nUpd+(nOrp?' · 미분류 '+nOrp+'문단':''),()=>{
+    const m=noteById(nid);if(!m)return;
+    snap.chg.forEach(c=>{const q=(m.pins||[]).find(x=>x.id===c.id);if(q){q.b=c.b;bTouch(m,q,true);}});
+    snap.added.forEach(id=>{const q=(m.pins||[]).find(x=>x.id===id);if(q){q.x=1;q.u=stamp(m);}});
+    m.tm=m.tx=now();save();BD.paint&&BD.paint();render();toast('반영을 되돌렸습니다');});
+  return {nNew,nUpd,nSame,nOrp};
 }
 /* ---------- 게시판 합치기·나누기: 카드를 골라 다른(또는 새) 게시판으로 옮긴다 ---------- */
 /* 옮긴 카드는 새 번호로 복사해 넣고 원래 자리는 삭제 표시(x)만 남긴다 → 기기 간 동기화에서도 한 곳에만 남는다 */
@@ -4382,6 +4507,7 @@ const AI_TOOLS=[{functionDeclarations:[
  {name:'set_item_done',description:'체크리스트 항목을 완료로 체크하거나 되돌립니다. 루틴·구글 일정 항목은 안 됩니다. 사용자가 요청했을 때만 사용(확인을 받습니다).',parameters:{type:'OBJECT',properties:{note:{type:'STRING',description:'메모 id 또는 제목'},item_id:{type:'STRING',description:'get_note에서 본 {항목id}'},done:{type:'BOOLEAN'}},required:['note','item_id','done']}},
  {name:'open_note',description:'앱 화면에서 메모를 엽니다(사용자가 "열어줘/보여줘"라고 할 때).',parameters:{type:'OBJECT',properties:{note:{type:'STRING',description:'메모 id 또는 제목'}},required:['note']}},
  {name:'show_view',description:'앱의 탭을 바꿉니다.',parameters:{type:'OBJECT',properties:{view:{type:'STRING',enum:['memo','done','trash'],description:'memo 메모, done 완료 기록, trash 휴지통'}},required:['view']}},
+ {name:'update_prayer_board',description:'사용자가 이 대화에 붙여 넣은 기도제목 글(대량 가능)을 기도게시판 카드로 반영합니다. 사람(교인)별 카드로 나누어 새 카드를 만들고, 이미 같은 사람 카드가 있으면 기존 내용은 그대로 두고 아래에 이어 붙입니다. 글 내용은 앱이 원문 그대로 옮기므로 인자로 넘기지 않습니다. 사용자가 "기도게시판 업데이트/올려/반영"처럼 요청했을 때만 사용(반영 전에 사용자가 미리보기에서 확인합니다).',parameters:{type:'OBJECT',properties:{board:{type:'STRING',description:'게시판 id 또는 제목(모르면 생략)'}}}},
  {name:'set_theme',description:'앱 테마를 바꿉니다.',parameters:{type:'OBJECT',properties:{theme:{type:'STRING',enum:['auto','light','dark']}},required:['theme']}}
 ]}];
 const AI_SYS='당신은 "늘메모" 앱(목사님이 쓰는 체크리스트·텍스트·음성 메모 앱) 안에 들어 있는 AI 도우미입니다. 한국어로 답하고, 메모 정리·일정 점검·할 일 우선순위·글 다듬기를 돕습니다.\n규칙:\n'+
@@ -4389,6 +4515,7 @@ const AI_SYS='당신은 "늘메모" 앱(목사님이 쓰는 체크리스트·텍
  '- 서로 다른 사람·메모의 정보를 섞어 답하지 마세요.\n'+
  '- 메모를 언급할 때는 ⟦메모id|메모제목⟧ 형식으로 쓰세요(앱에서 눌러 열 수 있게 됩니다).\n'+
  '- 메모를 만들거나 항목을 추가·체크하는 일은 사용자가 분명히 요청했을 때만 하세요(실행 전에 사용자 확인을 받습니다). 삭제·휴지통 이동·덮어쓰기는 할 수 없다고 솔직히 말하세요.\n'+
+ '- 사용자가 붙여 넣은 기도제목을 "기도게시판에 올려/업데이트/반영해 줘"라고 요청하면 update_prayer_board를 호출하세요(글을 직접 옮겨 적거나 create_note로 대신하지 마세요). 도구가 사람별로 나누고 사용자 확인을 받은 뒤 반영하며, 결과의 ⟦…⟧ 링크와 숫자를 그대로 짧게 전하세요. 기도제목 글이 이번 질문에도 앞 대화에도 없으면 먼저 붙여 넣어 달라고 하세요.\n'+
  '- 계좌·전화번호 같은 긴 숫자는 보안 때문에 [숫자 가림]으로 보입니다. 그 값을 추측하지 말고 앱에서 직접 확인하라고 안내하세요.\n'+
  '- 같은 대화 안의 이전 질문·답변을 기억하고 이어서 답하세요. "그거", "아까 말한 것", "두 번째", "그럼"처럼 앞 내용을 가리키는 말은 이전 대화의 맥락으로 풀어서 이해하고, 앞에서 이미 다룬 내용을 처음부터 다시 설명하지 마세요. 이전 대화에 없는 새 사실(메모 내용 등)이 필요할 때만 도구로 다시 확인하세요. 앞서 첨부한 파일의 내용이 더는 없다고 표시돼 있으면 짐작하지 말고 다시 첨부해 달라고 하세요.\n'+
  '- 불필요한 인사말은 생략하고 간결하게, 목록은 "- "로 쓰세요.';
@@ -4398,6 +4525,80 @@ function aiCtx(){
   if(n){o.push('[지금 화면] 메모 편집 중 — id:'+n.id+' | 제목: '+aiMask(titleOf(n))+' ('+aiTypeName(n)+')');o.push('[편집 중인 메모 내용]\n'+aiNoteText(n,2500));}
   else{const p=aiPool().filter(x=>!x.dn);o.push('[지금 화면] '+({memo:'메모 목록',done:'완료 기록',trash:'휴지통'}[V.view]||V.view)+' (메모 '+p.length+'개)');}
   return o.join('\n');
+}
+const BPSYS='당신은 한국 교회(늘사랑교회) 기도제목 정리 도우미입니다. 번호가 붙은 문단들을 읽고, 각 문단이 어느 "기도 카드"에 속하는지 번호로만 배정합니다. 문장을 고치거나 요약해서 돌려주지 마세요(본문은 앱이 원문 그대로 옮깁니다).\n'+
+ '카드 = 교회 교인 한 사람(또는 한 가정)입니다. 기도제목을 전해 준 교인이 카드의 주인입니다. 그 교인의 손주·자녀·부모·이웃·교회에 안 나오는 가족의 일은 그 교인 카드에 넣고, 그 가족을 따로 카드로 만들지 마세요.\n'+
+ '카드마다: village(마을 이름, 예 "디모데마을", 글에 없으면 ""), group(목장 이름, 예 "낮은담목장", 없으면 ""), name(교인 이름과 직분, 예 "박용순 권사" / 가정이면 "류동석/홍수진 가정"), topic(이번 기도제목을 한눈에 알 수 있는 16자 이내 제목, 예 "손주 응급 기도"), ids(배정한 문단 번호들).\n'+
+ '규칙:\n- 모든 문단은 반드시 카드 하나의 ids에 넣거나 skip에 넣으세요. 하나도 빠뜨리지 마세요. 한 문단을 두 카드에 넣지 마세요.\n'+
+ '- 마을·목장·이름을 밝히지 않은 문단은 바로 앞 문단과 같은 카드로 보세요(이어지는 글). 새 사람이 시작되는 표시([…], 마을/목장/이름 줄)가 있으면 새 카드입니다.\n'+
+ '- skip에는 기도제목이 아닌 것만: 앱에 내린 지시문("기도게시판 업데이트 해줘" 등), 인사말, 그리고 제목처럼 쓴 한 줄(대괄호 제목)은 topic에 반영한 뒤 skip에 넣으세요.\n'+
+ '- 이름 철자가 문단마다 다르면 대괄호 제목 줄의 표기를 쓰고, 글자를 고치지 마세요. 모르는 것은 추측하지 말고 ""로 두세요.\n'+
+ '- 같은 사람은 하나의 카드로 합치세요(같은 village·group·name).\n'+
+ '출력은 JSON 하나만: {"cards":[{"village":"","group":"","name":"","topic":"","ids":[1,2]}],"skip":[3]}';
+async function bpCall(units,idxs,known,ctx){
+  const t=[];if(known.length)t.push('[이미 나온 카드 — 같은 사람이면 같은 표기로]\n'+known.map(c=>'- '+[c.village,c.group,c.name].join(' | ')).join('\n'));
+  if(ctx.length)t.push('[앞쪽 문맥(참고용, 배정하지 마세요)]\n'+ctx.map(i=>'['+(i+1)+'] '+aiMask(units[i]).slice(0,300)).join('\n'));
+  t.push('[배정할 문단]\n'+idxs.map(i=>'['+(i+1)+'] '+aiMask(units[i]).slice(0,900)).join('\n'));
+  const res=await gGen(dwKey(),{systemInstruction:{parts:[{text:BPSYS}]},contents:[{role:'user',parts:[{text:t.join('\n\n')}]}],generationConfig:{temperature:0,responseMimeType:'application/json'}},true);
+  if(!res||!res.ok)throw new Error('gemini '+(res?res.status:0));
+  const j=await res.json(),tx=((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(x=>x.text||'').join('').replace(/^```(?:json)?\s*|\s*```$/g,'').trim();
+  let o;try{o=JSON.parse(tx);}catch(e){throw new Error('parse');}
+  const ok=new Set(idxs.map(i=>i+1)),cl=a=>(Array.isArray(a)?a:[]).map(Number).filter(n=>ok.has(n));
+  return {cards:(Array.isArray(o.cards)?o.cards:[]).map(c=>({village:String(c.village||'').trim(),group:String(c.group||'').trim(),name:String(c.name||'').trim(),topic:String(c.topic||'').trim().slice(0,30),ids:cl(c.ids)})).filter(c=>c.name&&c.ids.length),skip:cl(o.skip)};
+}
+async function bpAssign(units){   /* 나눠서 묻고 → 같은 사람 합치기 → 빠진 문단 재질문 → 남은 문단은 orphan */
+  const N=units.length,got=new Map(),skip=new Set(),cards=[];let known=[];
+  const addRes=r=>{
+    r.cards.forEach(c=>{const nn=bKeyName(c.name);if(!nn)return;
+      let t=cards.find(x=>bKeyName(x.name)===nn&&bpG(x.group)===bpG(c.group)&&bpV(x.village)===bpV(c.village));
+      if(!t){t={village:c.village,group:c.group,name:c.name,topic:c.topic,ids:[]};cards.push(t);}
+      if(!t.topic&&c.topic)t.topic=c.topic;
+      c.ids.forEach(i=>{if(!got.has(i)&&!skip.has(i)){got.set(i,t);t.ids.push(i);}});});
+    r.skip.forEach(i=>{if(!got.has(i))skip.add(i);});
+    known=cards.map(c=>({village:c.village,group:c.group,name:c.name}));};
+  const all=[...Array(N).keys()],chunks=[];let cur=[],len=0;
+  all.forEach(i=>{if(cur.length&&(cur.length>=45||len+units[i].length>8000)){chunks.push(cur);cur=[];len=0;}cur.push(i);len+=units[i].length;});if(cur.length)chunks.push(cur);
+  for(let k=0;k<chunks.length;k++){if(AI.cancel)throw new Error('cancel');AI.st='기도제목을 나누는 중 ('+(k+1)+'/'+chunks.length+')';aiRender();
+    const ctx=k?chunks[k-1].slice(-2):[];addRes(await bpCall(units,chunks[k],known,ctx));}
+  let miss=all.filter(i=>!got.has(i+1)&&!skip.has(i+1));
+  if(miss.length){AI.st='빠진 문단 다시 확인하는 중';aiRender();
+    for(let o=0;o<miss.length;o+=45){try{addRes(await bpCall(units,miss.slice(o,o+45),known,[]));}catch(e){if(e&&e.message==='cancel')throw e;}}
+    miss=all.filter(i=>!got.has(i+1)&&!skip.has(i+1));}
+  /* 같은 이름인데 한쪽만 마을·목장이 비어 있으면 같은 사람으로 합친다 */
+  for(const c of cards.slice()){if(c.village&&c.group)continue;const same=cards.filter(x=>x!==c&&bKeyName(x.name)===bKeyName(c.name)&&(!c.village||!x.village||bpV(x.village)===bpV(c.village))&&(!c.group||!x.group||bpG(x.group)===bpG(c.group)));
+    if(same.length===1){const t=same[0];if(!t.village)t.village=c.village;if(!t.group)t.group=c.group;if(!t.topic)t.topic=c.topic;t.ids.push(...c.ids);cards.splice(cards.indexOf(c),1);}}
+  cards.forEach(c=>{c.ids=[...new Set(c.ids)].sort((a,b)=>a-b);c.units=c.ids.map(i=>units[i-1]);});
+  return {cards,skip:[...skip].sort((a,b)=>a-b).map(i=>({i,t:units[i-1]})),orphan:miss.map(i=>({i:i+1,t:units[i]}))};
+}
+async function bpTool(a){   /* AI 도우미 도구 update_prayer_board */
+  const src=AI.src||{q:'',atts:[]};let text=String(src.q||'');
+  (src.atts||[]).forEach(x=>{if(x.kind==='text')text+='\n\n'+x.text;});
+  if(text.trim().length<120){   /* 이번 질문이 짧은 명령뿐이면 바로 앞에 붙여 둔 긴 글을 쓴다 */
+    for(let i=AI.h.length-1;i>=0&&i>AI.h.length-12;i--){const m=AI.h[i];if(m.r==='u'&&m.t.length>=120&&m.t!==src.q){text=m.t+'\n\n'+text;break;}}}
+  if(text.trim().length<20)return '반영할 기도제목 글이 없습니다. 기도제목을 붙여 넣은 뒤 다시 요청해 달라고 안내하세요.';
+  const units=bpSeg(text);if(!units.length)return '반영할 글을 찾지 못했습니다.';
+  let board=null;const bs=bBoards();
+  const ref=String(a&&a.board||'').trim();
+  if(ref)board=bs.find(b=>b.id===ref)||bs.find(b=>titleOf(b)===ref)||(bs.filter(b=>titleOf(b).includes(ref)).length===1?bs.find(b=>titleOf(b).includes(ref)):null);
+  if(!board){const pr=bs.filter(b=>/기도/.test(titleOf(b)));board=bs.length===1?bs[0]:pr.length===1?pr[0]:null;}
+  if(!board&&bs.length>1){const pk=await bPick({q:'어느 게시판에 올릴까요?',sub:'기도제목을 반영할 게시판을 골라 주세요.',noNew:true});if(!pk||!pk.id)return '사용자가 취소했습니다.';board=noteById(pk.id);}
+  if(!board){
+    if(!await aiConfirm('기도게시판이 없습니다','「기도게시판」이라는 새 게시판 메모를 만들어 기도제목을 올릴까요?','만들기'))return '사용자가 취소했습니다.';
+    board=newNote('board');board.title='기도게시판';S.notes.push(board);save();
+  }
+  AI.st='기도제목을 나누는 중';aiRender();
+  let asg;try{asg=await bpAssign(units);}catch(e){if(e&&e.message==='cancel')throw e;console.error('[bpu]',e);return '기도제목을 나누지 못했습니다('+(e&&e.message||'오류')+'). 잠시 뒤 다시 시도하거나 글을 나누어 올려 달라고 안내하세요. 게시판은 바뀌지 않았습니다.';}
+  if(!asg.cards.length&&!asg.orphan.length)return '글에서 기도 카드로 만들 내용을 찾지 못했습니다. 게시판은 바뀌지 않았습니다.';
+  {const act=bAct(board);asg.orphan=asg.orphan.filter(o=>!act.some(p=>bpHas(p.b,o.t)));}
+  const rows=bpPlan(board,asg);
+  if(!asg.orphan.length&&rows.every(r=>!bpFresh(r,r.sel?r.opts.find(x=>x.id===r.sel):null).length))return '게시판에 이미 모두 반영되어 있어 바꿀 내용이 없습니다(원문 문단 '+units.length+'개를 카드와 대조해 확인했습니다). 게시판은 바뀌지 않았습니다.';
+  const fr=r=>bpFresh(r,r.sel?r.opts.find(x=>x.id===r.sel):null),autos=rows.filter(r=>r.auto&&fr(r).length),rest=rows.filter(r=>!r.auto);
+  let orp=false;
+  if(rest.some(r=>fr(r).length)){const v=await bpView(board,rest,asg,autos.length);if(!v)return '사용자가 취소했습니다. 게시판은 바뀌지 않았습니다.';orp=v.orphan;}
+  if(!rest.some(r=>fr(r).length))orp=true;   /* 확인할 카드가 없으면 알 수 없는 문단은 묻지 않고 「미분류」로 보존 */
+  const r=bpApply(board,[...autos,...rest],asg,orp);
+  const simN=rows.filter(r=>r.state==='sim'&&!r.sel&&r.on&&r.auto).map(r=>bpTitle(r.c)+'(비슷한 기존 카드: '+r.opts.map(bTitle).join(', ')+')');
+  return (simN.length?'[알림] 이름이 한 글자 다른 기존 카드가 있어도 새 카드로 만들었습니다 — 같은 사람이면 사용자가 합쳐야 한다고 꼭 알리세요: '+simN.join(' / ')+'\n':'')+'「'+titleOf(board)+'」 ⟦'+board.id+'|'+aiMask(titleOf(board))+'⟧ 에 반영했습니다. 새 카드 '+r.nNew+'장, 기존 카드에 이어 붙임 '+r.nUpd+'장'+(r.nSame?', 이미 있어서 건너뜀 '+r.nSame+'장':'')+(r.nOrp?', 미분류 문단 '+r.nOrp+'개(「미분류 | 확인 필요」 카드)':'')+'. 원문 문단 '+units.length+'개는 카드에 담김 '+asg.cards.reduce((x,c)=>x+c.ids.length,0)+'·제외 '+asg.skip.length+'·미분류 '+asg.orphan.length+'로 모두 확인했습니다.';
 }
 async function aiRun(name,a){
   a=a||{};
@@ -4441,6 +4642,7 @@ async function aiRun(name,a){
     if(!await aiConfirm(itTxt(it)||'(내용 없음)',dn?'완료로 체크할까요?':'완료를 취소할까요?',dn?'체크':'되돌리기'))return '사용자가 취소했습니다.';
     setDone(n,it,dn);stamp(n);save();render();if(ED.id===n.id)renderItems();return dn?'완료로 체크했습니다.':'되돌렸습니다.';
   }
+  if(name==='update_prayer_board')return await bpTool(a);
   if(name==='open_note'){const r=aiFind(a.note);if(r.err)return r.err;openEd(r.n.id);return '열었습니다.';}
   if(name==='show_view'){const v=['memo','done','trash'].includes(a.view)?a.view:'memo';if(ED.id)closeEd();V.view=v;render();return '이동했습니다.';}
   if(name==='set_theme'){const t=['auto','light','dark'].includes(a.theme)?a.theme:'auto';LS.set('nm-theme',t);applyTheme();return '테마를 바꿨습니다.';}
@@ -4472,7 +4674,7 @@ function aiGuide(){
     ['🔍 찾기·보기',[['최근 수정한 메모','최근에 수정한 메모 5개를 알려 주세요.',1],['고정한 메모','고정된 메모를 보여 주세요.',1],['내용으로 찾기','메모에서 찾아 줘: ',0]]],
     ['📅 일정 점검',[['이번 주 일정','앞으로 7일 안에 일정을 날짜순으로 정리해 주세요.',1],['이번 달 일정','앞으로 30일 안에 일정을 날짜순으로 정리해 주세요.',1]]],
     ['✅ 할 일 정리',[['미완료 항목 점검','고정된 체크리스트의 미완료 항목을 점검해서 먼저 할 일을 추천해 주세요.',1]]],
-    ['✍️ 만들기·체크 (확인 후 실행)',[['체크리스트 만들기','새 체크리스트 메모를 만들어 줘: ',0],['항목 추가','메모에 항목을 추가해 줘: ',0],['항목 체크','항목을 완료로 체크해 줘: ',0]]],
+    ['✍️ 만들기·체크 (확인 후 실행)',[['체크리스트 만들기','새 체크리스트 메모를 만들어 줘: ',0],['항목 추가','메모에 항목을 추가해 줘: ',0],['항목 체크','항목을 완료로 체크해 줘: ',0],['기도게시판 반영','(기도제목 글을 붙여 넣은 뒤) 기도게시판 기도제목 업데이트 해줘',0]]],
     ['🧭 앱 조작',[['완료 기록 열기','완료 기록 탭을 열어 주세요.',1],['다크 테마로','테마를 다크로 바꿔 주세요.',1]]]
   ];
   const d=h('div','gd');
@@ -4648,7 +4850,7 @@ async function aiAsk(q){
   if(!q)q='첨부한 파일의 내용을 요약해 주세요.';
   const turns=[],ctxN=aiBuildTurns(turns);
   while(turns.length&&turns[0].role!=='user')turns.shift();
-  const umsg={r:'u',t:q,ts:Date.now(),att:atts.map(a=>({n:a.name,k:a.kind}))};AI.h.push(umsg);if(atts.length)AI.attMem.set(umsg,atts);AI.att=[];aiTrayRender();AI.busy=true;AI.cancel=false;AI.st='생각하는 중';aiRender();const log=[],refs=new Set();
+  const umsg={r:'u',t:q,ts:Date.now(),att:atts.map(a=>({n:a.name,k:a.kind}))};AI.h.push(umsg);if(atts.length)AI.attMem.set(umsg,atts);AI.att=[];AI.src={q,atts};aiTrayRender();AI.busy=true;AI.cancel=false;AI.st='생각하는 중';aiRender();const log=[],refs=new Set();
   try{
     const up=[{text:aiCtx()+(ctxN?'\n[대화 맥락] 이 대화의 앞부분 메시지 '+ctxN+'개는 길이 때문에 생략되었습니다.':'')+(atts.length?'\n\n'+aiAttNote(atts):'')+'\n\n[질문]\n'+q}];
     for(const a of atts){if(a.kind==='text')up.push({text:'[첨부 파일: '+a.name+']\n'+aiMask(a.text)});else up.push({text:'[첨부 파일: '+a.name+']'},{inlineData:{mimeType:a.mime,data:a.data}});}
@@ -4661,11 +4863,11 @@ async function aiAsk(q){
       if(!calls.length){text=parts.map(x=>x.text||'').join('').trim();break;}
       contents.push({role:'model',parts});const back=[];
       for(const x of calls){const nm=x.functionCall.name,a=x.functionCall.args||{};
-        AI.st=({search_notes:'메모를 찾는 중',list_notes:'메모 목록을 보는 중',get_note:'메모를 읽는 중',get_schedule:'일정을 모으는 중'})[nm]||'앱에서 작업하는 중';aiRender();
+        AI.st=({search_notes:'메모를 찾는 중',list_notes:'메모 목록을 보는 중',get_note:'메모를 읽는 중',get_schedule:'일정을 모으는 중',update_prayer_board:'기도제목을 나누는 중'})[nm]||'앱에서 작업하는 중';aiRender();
         let out;try{out=await aiRun(nm,a);}catch(e){out='도구 오류: '+(e&&e.message?e.message:e);}
         if(AI.cancel)throw new Error('cancel');
         if(a.note&&/^(get_note|open_note|add_item|set_item_done)$/.test(nm)){const f=aiFind(a.note);if(f.n)refs.add('⟦'+f.n.id+'|'+aiMask(titleOf(f.n))+'⟧');}
-        log.push(({search_notes:'메모 검색',list_notes:'메모 목록',get_note:'메모 읽기',get_schedule:'일정 모으기',add_item:'항목 추가',create_note:'메모 만들기',set_item_done:'항목 체크',open_note:'메모 열기',show_view:'탭 이동',set_theme:'테마 변경'})[nm]||nm);
+        log.push(({search_notes:'메모 검색',list_notes:'메모 목록',get_note:'메모 읽기',get_schedule:'일정 모으기',add_item:'항목 추가',create_note:'메모 만들기',update_prayer_board:'기도게시판 반영',set_item_done:'항목 체크',open_note:'메모 열기',show_view:'탭 이동',set_theme:'테마 변경'})[nm]||nm);
         back.push({functionResponse:{name:nm,response:{result:out}}});}
       contents.push({role:'user',parts:back});AI.st='생각하는 중';aiRender();
     }
